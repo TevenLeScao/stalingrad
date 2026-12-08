@@ -1,0 +1,75 @@
+"""Place canal landmarks independently of mesh construction and rendering."""
+
+import math
+from dataclasses import dataclass
+
+import numpy as np
+from shapely.geometry import LineString, Point
+
+from .geometry import Vec3
+
+
+@dataclass(frozen=True)
+class CanalLayout:
+    head: float
+    head_side: int
+    head_scale: float
+    swim: float
+    anchor: float
+
+
+def detail_layout(path, reference, index):
+    positions = np.linspace(0, path.length, 1024, endpoint=False)
+    other = [
+        LineString([(r.center(u).x, r.center(u).z) for u in np.linspace(0, 1, 1025)])
+        for i, r in enumerate(reference.railways)
+        if i != index
+    ]
+    anchor = path.source.station_at_parameter(path.source.snapshot_u)
+
+    def separation(a, b):
+        return abs((a - b + path.length / 2) % path.length - path.length / 2)
+
+    head = float(
+        max(
+            (s for s in positions if separation(s, anchor) > 26),
+            key=lambda s: path.frame(s).origin.z,
+        )
+    )
+    f = path.frame(head)
+    near = [path.frame(head + t).origin for t in (-18, 18)]
+    toward = (near[0] + near[1]) * 0.5 - f.origin
+    side = 1 if f.across.dot(Vec3(toward.x, 0, toward.z)) > 0 else -1
+    head_scale = min(1.0, max(0.55, 1 / max(path.curvature_at(head), 1e-8) / 22))
+    used = [(head, 20), (anchor, 10)]
+
+    def choose(extent, target=None):
+        candidates = [
+            s
+            for s in positions
+            if all(separation(s, a) > extent + r + 2 for a, r in used)
+            and min(path.water_width_at(s + t) for t in np.linspace(-extent, extent, 17)) > 5.5
+        ]
+        if not candidates:
+            candidates = [
+                s for s in positions if all(separation(s, a) > extent + r for a, r in used)
+            ]
+        if not candidates:
+            candidates = list(positions)
+
+        def score(s):
+            p = path.frame(s).origin
+            point = Point(p.x, p.z)
+            clear = min(line.distance(point) for line in other)
+            preference = (
+                0 if target is None else 0.08 * math.hypot(p.x - target[0], p.z - target[1])
+            )
+            return clear - preference + 0.015 * math.hypot(p.x, p.z)
+
+        value = float(max(candidates, key=score))
+        used.append((value, extent + 3))
+        return value
+
+    targets = ((-65, 5), (7, -45), (65, -45))
+    swim = choose(13, targets[index])
+    return CanalLayout(head, side, head_scale, swim, anchor)

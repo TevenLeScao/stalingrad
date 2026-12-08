@@ -31,13 +31,20 @@ def source_fingerprint(directory, modules, *, inputs=(), parameters=None):
     """A mapping may select definitions; a sequence hashes complete modules."""
     directory = Path(directory)
     selections = modules if isinstance(modules, dict) else dict.fromkeys(modules)
-    digest = hashlib.sha256(json.dumps(parameters, sort_keys=True).encode())
+    digest = hashlib.sha256(json.dumps(parameters, sort_keys=True, allow_nan=False).encode())
     for name, definitions in sorted(selections.items()):
         tree = ast.parse((directory / (name + ".py")).read_text())
         if definitions is not None:
             selected = [node for node in tree.body if getattr(node, "name", None) in definitions]
             if len(selected) != len(definitions):
                 raise ValueError(f"Unknown cache dependency in {name}")
+            # Selected functions still depend on module imports and constants.
+            selected = [
+                node
+                for node in tree.body
+                if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+                or getattr(node, "name", None) in definitions
+            ]
             tree = ast.Module(body=selected, type_ignores=[])
         digest.update(name.encode())
         digest.update(ast.dump(tree, include_attributes=False).encode())
@@ -54,20 +61,31 @@ class IterationCache:
     def _save(self, stage, key, payload, binary=False):
         destination = self.directory / stage / (key + (".pkl" if binary else ".json"))
         destination.parent.mkdir(parents=True, exist_ok=True)
-        with tempfile.NamedTemporaryFile(
-            mode="wb" if binary else "w", dir=destination.parent, delete=False
-        ) as stream:
-            temporary = Path(stream.name)
-            if binary:
-                pickle.dump(payload, stream)
-            else:
-                json.dump(payload, stream, allow_nan=False)
-        temporary.replace(destination)
+        temporary = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                mode="wb" if binary else "w", dir=destination.parent, delete=False
+            ) as stream:
+                temporary = Path(stream.name)
+                if binary:
+                    pickle.dump(payload, stream)
+                else:
+                    json.dump(payload, stream, allow_nan=False)
+            temporary.replace(destination)
+        finally:
+            if temporary is not None:
+                temporary.unlink(missing_ok=True)
 
     def load_reference(self, key):
         try:
             with (self.directory / "reference" / (key + ".pkl")).open("rb") as stream:
-                return pickle.load(stream)
+                reference = pickle.load(stream)
+            if not all(
+                hasattr(reference, name)
+                for name in ("railways", "tracks", "trains", "view", "page", "options", "reports")
+            ) or not reference.reports.get("invariant_report", {}).get("checks_passed"):
+                return None
+            return reference
         except (OSError, EOFError, pickle.UnpicklingError, AttributeError, ImportError):
             return None
 
@@ -78,11 +96,15 @@ class IterationCache:
         try:
             with (self.directory / "ribbon" / (key + ".pkl")).open("rb") as stream:
                 ribbon = pickle.load(stream)
-            return ribbon if not ribbon.features else None
+            if ribbon.features or len(ribbon.boundaries) != 6 or not ribbon.primitives:
+                return None
+            return ribbon
         except (OSError, EOFError, pickle.UnpicklingError, AttributeError, ImportError):
             return None
 
     def save_ribbon(self, key, ribbon):
+        if ribbon.features:
+            raise ValueError("Only an undecorated canal ribbon can be cached")
         self._save("ribbon", key, ribbon, binary=True)
 
     def load_depth(self, key):
@@ -91,6 +113,8 @@ class IterationCache:
             if (
                 len(payload["values"]) != 4096
                 or not isinstance(payload["report"], dict)
+                or payload["report"].get("samples") != 4096
+                or not isinstance(payload["report"].get("itinerary"), list)
                 or not math.isfinite(payload["length"])
                 or payload["length"] <= 0
                 or not all(math.isfinite(v) for v in payload["values"])

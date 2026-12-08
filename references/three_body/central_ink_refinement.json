@@ -1,0 +1,10 @@
+{
+  "pillar_exclusion_radii": [55.0, 35.0],
+  "bank": {
+    "track": 2,
+    "angle_degrees": 180.0,
+    "train_fade": 75.0
+  },
+  "selection": "Flip track 2 broadly, preserving its train orientation; omit pillar pairs from the central knot.",
+  "comparison_report": "output/three_body/central_refinement/search_report.json"
+}

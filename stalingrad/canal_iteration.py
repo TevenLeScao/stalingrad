@@ -1,0 +1,114 @@
+"""Reuse frozen metro geometry and a solved canal plan for fast detail edits."""
+
+import time
+from dataclasses import asdict
+from pathlib import Path
+
+from .canal_geometry import CanalRibbon
+from .canal_itinerary import InvalidCachedDepth, assemble_fixed_itinerary, prepare_fixed_itinerary
+from .canal_profile import CanalDetailOptions, CanalProfile
+from .iteration_cache import IterationCache, module_dependencies, source_fingerprint
+from .layout_cache import PlacementCache
+from .metro_scene import MetroOptions, build_scene
+
+
+def reference_key(root, options=MetroOptions()):
+    root = Path(root)
+    source = root / "stalingrad"
+    inputs = [root / "uv.lock"] + [
+        path
+        for path in (root / "references" / "three_body").iterdir()
+        if path.suffix in (".json", ".bin")
+    ]
+    modules = dict.fromkeys(module_dependencies(source, ("metro_scene",)))
+    modules["iteration_cache"] = ("module_dependencies", "source_fingerprint")
+    return source_fingerprint(
+        source,
+        modules,
+        inputs=inputs,
+        parameters=asdict(options),
+    )
+
+
+def depth_key(root, metro_key, profile, details):
+    return source_fingerprint(
+        Path(root) / "stalingrad",
+        {
+            "canal_depth": None,
+            "canal_profile": None,
+            "canal_geometry": None,
+            "canal_layout": None,
+            "geometry": None,
+            "ribbon_geometry": None,
+            "canal_junctions": ("polygons", "Record", "records", "JunctionDepth"),
+            "plotter": ("plane_from_points", "line_parts"),
+            "canal_details": (
+                "Chart",
+                "RotondeHeadPools",
+                "CanalFeature",
+                "stroke",
+                "circle",
+                "panel",
+                "register",
+            ),
+        },
+        parameters={
+            "metro": metro_key,
+            "profile": asdict(profile),
+            "lock_phases": details.lock_phases,
+            "water_lean": details.water_lean,
+            "lock_lean": details.lock_lean,
+        },
+    )
+
+
+def build_cached_itinerary(
+    root,
+    *,
+    cache=None,
+    profile=CanalProfile(),
+    details=CanalDetailOptions(),
+    options=MetroOptions(),
+    refresh=False,
+):
+    root = Path(root)
+    cache = cache or IterationCache(root / ".cache" / "canal_iteration")
+    timings = {}
+    started = time.perf_counter()
+    metro_key = reference_key(root, options)
+    reference = None if refresh else cache.load_reference(metro_key)
+    metro_hit = reference is not None
+    if reference is None:
+        reference = build_scene(options, cache=PlacementCache(root / ".cache" / "placements"))
+        cache.save_reference(metro_key, reference)
+    timings["reference"] = time.perf_counter() - started
+    started = time.perf_counter()
+    key = depth_key(root, metro_key, profile, details)
+    depth = None if refresh else cache.load_depth(key)
+    try:
+        plan = prepare_fixed_itinerary(
+            reference, profile=profile, details=details, depth_data=depth
+        )
+    except InvalidCachedDepth:
+        depth = None
+        plan = prepare_fixed_itinerary(reference, profile=profile, details=details)
+    ribbon = None if refresh else cache.load_ribbon(key)
+    ribbon_hit = ribbon is not None
+    if ribbon is None:
+        ribbon = CanalRibbon(plan.path).build()
+    plan.ribbon = ribbon
+    timings["plan"] = time.perf_counter() - started
+    started = time.perf_counter()
+    scene = assemble_fixed_itinerary(reference, plan, details=details)
+    timings["assembly_and_checks"] = time.perf_counter() - started
+    if depth is None:
+        cache.save_depth(key, plan)
+    if not ribbon_hit:
+        cache.save_ribbon(key, ribbon)
+    scene.reports["iteration_report"] = {
+        "metro_cache_hit": metro_hit,
+        "depth_cache_hit": depth is not None,
+        "ribbon_cache_hit": ribbon_hit,
+        "seconds": timings,
+    }
+    return scene

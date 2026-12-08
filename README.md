@@ -19,6 +19,12 @@ for a separate quicker preview. See [DEVELOPING.md](DEVELOPING.md) for the modul
 map, Python scene API, caching and verification commands, and
 [THREE_BODY_METRO.md](THREE_BODY_METRO.md) for the composition and its references.
 
+The accepted canal braid is
+`output/canal_braid/outer_weave/fixed_itinerary/canal_braid_a4.svg`.
+Generate it with `uv run python sketch_canal_itinerary.py`; use `--quick` for
+cached previews. [CANAL_BRAID.md](CANAL_BRAID.md) describes its constant visible
+width, locks, boat, build stages and verification.
+
 - `output/stalingrad_four_views_a4.svg` — **297 × 210 mm A4 landscape**, four views in a 2 × 2 grid.
 - `output/stalingrad_four_views_a4.png` — white-paper preview of that exact SVG.
 - `output/views/` — each view on an individual A4 sheet.

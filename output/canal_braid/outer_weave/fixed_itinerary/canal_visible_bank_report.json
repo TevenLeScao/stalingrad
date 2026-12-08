@@ -1,0 +1,29 @@
+{
+  "checks_passed": true,
+  "boundaries": {
+    "left water bank": {
+      "longest_unexplained_gap_mm": 0,
+      "visible_length_mm": 253.28075639172084
+    },
+    "left quay lip": {
+      "longest_unexplained_gap_mm": 0.04356179444021908,
+      "visible_length_mm": 441.7427818399261
+    },
+    "left outer quay": {
+      "longest_unexplained_gap_mm": 0,
+      "visible_length_mm": 495.78044247714155
+    },
+    "right water bank": {
+      "longest_unexplained_gap_mm": 0,
+      "visible_length_mm": 6.804620141754458
+    },
+    "right quay lip": {
+      "longest_unexplained_gap_mm": 0.022346677074287554,
+      "visible_length_mm": 451.5470313157969
+    },
+    "right outer quay": {
+      "longest_unexplained_gap_mm": 0,
+      "visible_length_mm": 451.89094689782553
+    }
+  }
+}

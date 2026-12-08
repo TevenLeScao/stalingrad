@@ -1,0 +1,23 @@
+{
+  "checks_passed": true,
+  "closed_bank_curves": 6,
+  "max_seam_error": 0.0,
+  "minimum_water_width": 5.471647978863276,
+  "minimum_quay_width": 1.5751713878545788,
+  "maximum_inner_bend_fraction": 0.5638773903712542,
+  "features": {
+    "paired head basins": 1,
+    "swimmer": 6,
+    "pool ladder": 3,
+    "bathing enclosure": 1,
+    "lock gate pair": 4,
+    "lock chamber": 2,
+    "barge": 1
+  },
+  "max_bank_seam_tangent_degrees": 5.748883436441604e-05,
+  "Rotonde_side_basins": 2,
+  "closure_tolerance": 1e-07,
+  "bank_seam_tangent_tolerance_degrees": 0.5,
+  "width_policy": "Smooth curvature-limited narrowing, continuous through the seam",
+  "break_policy": "Only real geometric occlusion or sub-pen fragments may break a visible bank"
+}

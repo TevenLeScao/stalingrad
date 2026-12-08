@@ -6,3 +6,8 @@ __pycache__/
 .ruff_cache/
 output/rotondes/render_report.json
 output/rotondes/views/
+
+# Canal runtime data; accepted drawings and audit reports are versioned.
+output/canal_braid/**/draft/
+output/canal_braid/**/*.pkl
+output/canal_braid/**/iteration_report.json

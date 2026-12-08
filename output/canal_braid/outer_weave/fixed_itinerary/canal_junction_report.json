@@ -1,0 +1,90 @@
+{
+  "samples": 4096,
+  "multiple_layer_samples": 574,
+  "itinerary": [
+    {
+      "stop": 1,
+      "phase": 0.998,
+      "mode": "over",
+      "description": "OVER",
+      "canal_depth": 17.058266546667582
+    },
+    {
+      "stop": 2,
+      "phase": 0.046,
+      "mode": "over",
+      "description": "OVER",
+      "canal_depth": 14.62048526044331
+    },
+    {
+      "stop": 3,
+      "phase": 0.11,
+      "mode": "middle",
+      "description": "UNDER / OVER - THREE WAY",
+      "canal_depth": 9.677904844870287
+    },
+    {
+      "stop": 4,
+      "phase": 0.171,
+      "mode": "middle",
+      "description": "MIDDLE OF THE KNOT",
+      "canal_depth": 1.8118891555865004
+    },
+    {
+      "stop": 5,
+      "phase": 0.242,
+      "mode": "middle",
+      "description": "OVER / UNDER - THREE WAY",
+      "canal_depth": -10.941512500853712
+    },
+    {
+      "stop": 6,
+      "phase": 0.267,
+      "mode": "under",
+      "description": "UNDER",
+      "canal_depth": -16.439494462193625
+    },
+    {
+      "stop": 7,
+      "phase": 0.499,
+      "mode": "under",
+      "description": "UNDER",
+      "canal_depth": -17.375074966103202
+    },
+    {
+      "stop": 8,
+      "phase": 0.546,
+      "mode": "over",
+      "description": "OVER",
+      "canal_depth": -3.3876623115427995e-05
+    },
+    {
+      "stop": 9,
+      "phase": 0.61,
+      "mode": "middle",
+      "description": "UNDER / OVER - THREE WAY",
+      "canal_depth": -1.961669481227698
+    },
+    {
+      "stop": 10,
+      "phase": 0.673,
+      "mode": "middle",
+      "description": "MIDDLE OF THE KNOT",
+      "canal_depth": 18.669249263430117
+    },
+    {
+      "stop": 11,
+      "phase": 0.742,
+      "mode": "middle",
+      "description": "UNDER / OVER - THREE WAY",
+      "canal_depth": 2.3564861940754824e-06
+    },
+    {
+      "stop": 12,
+      "phase": 0.768,
+      "mode": "middle",
+      "description": "UNDER / OVER - THREE WAY",
+      "canal_depth": 2.8954294604987997e-16
+    }
+  ]
+}

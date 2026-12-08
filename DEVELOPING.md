@@ -9,7 +9,7 @@ The city and Möbius studies remain available through their existing scripts.
 uv run python sketch_three_body_metro.py
 uv run python sketch_three_body_metro.py --draft
 uv run python sketch_rotondes.py
-uv run python sketch_canal_braid.py
+uv run python sketch_canal_itinerary.py --quick
 uv run python -m unittest discover -s tests -q
 uv run ruff check .
 uv run ruff format --check .
@@ -50,9 +50,9 @@ canonical output in `output/rotondes/`; dated trial generators and layout backup
 have been removed. Model projections and track masks are independently cached,
 so moving or resizing a building does not rebuild them.
 
-The selected water-braid extension uses the same pipeline through
-`canal_scene.py`. Its geometry, photographed quay details and closure/export
-contracts are separate modules; see [CANAL_BRAID.md](CANAL_BRAID.md).
+The selected canal braid separates shape, depth, layout, decoration and export.
+Its metro, solved depth and undecorated ribbon have independent caches.
+See [CANAL_BRAID.md](CANAL_BRAID.md) for its tested contracts and commands.
 
 ## Reuse the scene from Python
 
