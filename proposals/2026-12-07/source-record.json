@@ -1,0 +1,5 @@
+{
+  "source": "output/three_body/three_body_metro_a4.svg",
+  "snapshot_sha256": "3d9fb7a4e9b2915aacf3d9c5771c2984e2bf7dfe03abde4d52b0b97f15aff43a",
+  "note": "Integrated with the shared font, SVG path parser, geometric clipping and preview utilities. Composition inputs remain frozen to the recorded current metro snapshot."
+}

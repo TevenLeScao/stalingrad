@@ -1,0 +1,9 @@
+{
+  "source": "output/three_body/three_body_metro_a4.svg",
+  "source_snapshot_sha256": "3d9fb7a4e9b2915aacf3d9c5771c2984e2bf7dfe03abde4d52b0b97f15aff43a",
+  "reference_rotation_degrees": -14.0,
+  "frozen_braid_sha256": "dcecf3f99ef211d4209e36be7047823d49fae22810d479df865a4afb42dd2e34",
+  "accepted_svg_sha256": "e56338dd5bcc3e1fb3bbd815da7e51abbde147e33b418f3f61b54e76ec5e60b3",
+  "cutaway_reference": "reference_cutaway.png",
+  "note": "Frozen railway strokes and a photograph-informed courtyard section. Reference data only."
+}

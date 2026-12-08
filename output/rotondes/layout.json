@@ -1,0 +1,55 @@
+{
+  "cutaway": {
+    "corner": "lower-left",
+    "azimuth": 90,
+    "elevation": 13,
+    "bounds": [
+      9.200000000000003,
+      105.32429426882798,
+      99.3,
+      194.8
+    ],
+    "world_scale_mm_per_unit": 3.729304635761589,
+    "total_width_mm": 90.1,
+    "footprint_area_mm2": 8061.761086378599,
+    "visible_paths": 209,
+    "minimum_track_clearance_mm": 1.099372150732305
+  },
+  "exterior": {
+    "corner": "upper-right",
+    "azimuth": 45,
+    "elevation": 23,
+    "bounds": [
+      180.00000000000003,
+      20.0,
+      286.0,
+      101.04973643410852
+    ],
+    "world_scale_mm_per_unit": 2.4984439601924677,
+    "total_width_mm": 105.99999999999997,
+    "footprint_area_mm2": 8591.272062015501,
+    "visible_paths": 363,
+    "minimum_track_clearance_mm": 1.0994175384005993
+  },
+  "composition": {
+    "options": {
+      "reference_width": 106.0,
+      "cutaway_scale": 0.85,
+      "braid_rotation": -17.0,
+      "reference_rotation": -14.0,
+      "track_margin": 0.8,
+      "pen_width": 0.3
+    },
+    "foreground": "weave",
+    "braid_relative_affine": [
+      1.0085027232702202,
+      0.052853388127491685,
+      -0.052853388127491685,
+      1.0085027232702202,
+      -6.906648484484805,
+      6.938384131885286
+    ],
+    "braid_relative_scale": 1.0098867379463925,
+    "cutaway_to_exterior_footprint_area": 0.9383664058343556
+  }
+}

@@ -1,0 +1,25 @@
+[project]
+name = "stalingrad"
+version = "0.1.0"
+description = "Procedural vector studies of the Rotonde, canal and elevated Paris metro"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=2,<3",
+    "shapely>=2.1,<3",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E9", "F", "I"]
+
+[[tool.uv.index]]
+url = "https://packages.brightwind.net/pypi/simple/"
+default = true
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17,<1",
+]

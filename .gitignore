@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+.cache/
+.ruff_cache/
+output/rotondes/render_report.json
+output/rotondes/views/

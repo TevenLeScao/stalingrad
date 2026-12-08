@@ -1,0 +1,17 @@
+"""Restrained stone, zinc, iron, water and foliage colors; all editable."""
+
+PAPER = "#f5f1e7"
+INK = "#38433f"
+STONE = "#dfcfac"
+STONE_LIGHT = "#eddfbf"
+STONE_DARK = "#b9a581"
+RECESS = "#39443e"
+ZINC = "#acbdb4"
+STEEL = "#708782"
+STEEL_LIGHT = "#a6b7af"
+STEEL_DARK = "#435955"
+TEAL = "#087e78"
+GLASS = "#1c3d42"
+WATER = "#597d73"
+PAVING = "#d6c9a9"
+LEAVES = ("#798352", "#8b925c", "#a3a16a", "#5b7050", "#6f804f")
