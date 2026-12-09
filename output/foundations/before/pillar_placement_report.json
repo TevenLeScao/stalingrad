@@ -1,0 +1,441 @@
+{
+  "candidate_count": 835,
+  "spacing_tolerance": 0.2,
+  "spacing_measure": "distance along each loop in the drawing plane, including the seam",
+  "projection_scale_mm_per_unit": 1.2005505442314621,
+  "minimum_pair_separation_mm": 1.05,
+  "minimum_projected_shaft_length_mm": 3.4499999999999997,
+  "method": "cyclic shortest paths, followed by coordination between the three routes",
+  "occlusion_note": "Pillars behind the deck or another track remain hidden by real geometry.",
+  "optimized": {
+    "routes": [
+      {
+        "route": 1,
+        "stations": [
+          111.19740845842689,
+          254.16550504783288,
+          395.1479336290527,
+          534.1446942020863,
+          689.0267988406094
+        ],
+        "parameters": [
+          0.1505572882247475,
+          0.34259651109777833,
+          0.5320056656796961,
+          0.7197059870464118,
+          0.9260547690214189
+        ],
+        "spacing_ratios": [
+          0.96,
+          0.9466666666666669,
+          0.9333333333333329,
+          1.04,
+          1.1200000000000003
+        ],
+        "min_pair_separation_mm": 1.1076076700369897,
+        "min_visible_shaft_fraction": 0.4691519439624951,
+        "mean_nearby_ink_density": 0.9401641165840567,
+        "mean_shaft_ink_conflict": 0.8645951896088858,
+        "pairs": [
+          {
+            "station": 111.19740845842689,
+            "separation_mm": 1.3299800177867458,
+            "shaft_length_mm": 6.982800009938728,
+            "visible_fraction": 0.5580496705459588
+          },
+          {
+            "station": 254.16550504783288,
+            "separation_mm": 1.969901203838083,
+            "shaft_length_mm": 4.441473346015174,
+            "visible_fraction": 1.0
+          },
+          {
+            "station": 395.1479336290527,
+            "separation_mm": 2.123473503860431,
+            "shaft_length_mm": 8.05061853599811,
+            "visible_fraction": 1.0
+          },
+          {
+            "station": 534.1446942020863,
+            "separation_mm": 4.141568346072797,
+            "shaft_length_mm": 8.787762451975224,
+            "visible_fraction": 0.7882910993094888
+          },
+          {
+            "station": 689.0267988406094,
+            "separation_mm": 1.1076076700369897,
+            "shaft_length_mm": 6.359101036439832,
+            "visible_fraction": 0.4691519439624951
+          }
+        ]
+      },
+      {
+        "route": 2,
+        "stations": [
+          39.45600720064226,
+          142.04162592231216,
+          240.6816439239178,
+          329.45766012536285,
+          404.4240738065832
+        ],
+        "parameters": [
+          0.0854926935785843,
+          0.30704677100552213,
+          0.5194826134512909,
+          0.7100462793783732,
+          0.8718365956114122
+        ],
+        "spacing_ratios": [
+          1.1063829787234045,
+          1.0638297872340423,
+          0.957446808510638,
+          0.8085106382978727,
+          1.0638297872340425
+        ],
+        "min_pair_separation_mm": 1.7636217306914075,
+        "min_visible_shaft_fraction": 0.0,
+        "mean_nearby_ink_density": 1.3512694536686285,
+        "mean_shaft_ink_conflict": 0.9020493647367147,
+        "pairs": [
+          {
+            "station": 39.45600720064226,
+            "separation_mm": 1.7636217306914075,
+            "shaft_length_mm": 8.843740359391495,
+            "visible_fraction": 0.9811771769956308
+          },
+          {
+            "station": 142.04162592231216,
+            "separation_mm": 1.8945272115139562,
+            "shaft_length_mm": 8.930943194995713,
+            "visible_fraction": 1.0
+          },
+          {
+            "station": 240.6816439239178,
+            "separation_mm": 4.733599452141329,
+            "shaft_length_mm": 3.7537704779624086,
+            "visible_fraction": 0.0
+          },
+          {
+            "station": 329.45766012536285,
+            "separation_mm": 2.0929652496175426,
+            "shaft_length_mm": 7.10693179541166,
+            "visible_fraction": 0.5226870834121156
+          },
+          {
+            "station": 404.4240738065832,
+            "separation_mm": 2.7312176378836903,
+            "shaft_length_mm": 3.795541917071829,
+            "visible_fraction": 1.0
+          }
+        ]
+      },
+      {
+        "route": 3,
+        "stations": [
+          3.956977422025145,
+          106.83839039467891,
+          193.89189367923208,
+          280.9453969637853,
+          371.9558776703636
+        ],
+        "parameters": [
+          0.008925706212076223,
+          0.23847717260417034,
+          0.4340758281239559,
+          0.6285461988313289,
+          0.8323770815257316
+        ],
+        "spacing_ratios": [
+          1.1555555555555554,
+          0.9777777777777776,
+          0.9777777777777781,
+          1.0222222222222217,
+          0.8666666666666673
+        ],
+        "min_pair_separation_mm": 1.429131961258567,
+        "min_visible_shaft_fraction": 0.0,
+        "mean_nearby_ink_density": 0.918027737187818,
+        "mean_shaft_ink_conflict": 0.9702341749673808,
+        "pairs": [
+          {
+            "station": 3.956977422025145,
+            "separation_mm": 2.249466811817916,
+            "shaft_length_mm": 3.528700220112052,
+            "visible_fraction": 0.0
+          },
+          {
+            "station": 106.83839039467891,
+            "separation_mm": 2.4194819899187516,
+            "shaft_length_mm": 8.930271072990628,
+            "visible_fraction": 1.0
+          },
+          {
+            "station": 193.89189367923208,
+            "separation_mm": 3.364825044693724,
+            "shaft_length_mm": 6.561457326458219,
+            "visible_fraction": 1.0
+          },
+          {
+            "station": 280.9453969637853,
+            "separation_mm": 2.836692381464346,
+            "shaft_length_mm": 5.888663454235494,
+            "visible_fraction": 1.0
+          },
+          {
+            "station": 371.9558776703636,
+            "separation_mm": 1.429131961258567,
+            "shaft_length_mm": 4.7866926275584305,
+            "visible_fraction": 0.0839294230607288
+          }
+        ]
+      }
+    ],
+    "max_spacing_deviation": 0.19148936170212727,
+    "min_pair_separation_mm": 1.1076076700369897,
+    "min_visible_shaft_fraction": 0.0,
+    "mean_nearby_ink_density": 1.069820435813501,
+    "mean_shaft_ink_conflict": 0.9122929097709938,
+    "mean_visible_shaft_fraction": 0.6935524264857612
+  },
+  "baseline": {
+    "routes": [
+      {
+        "route": 1,
+        "stations": [
+          127.86498537562616,
+          172.9938037434942,
+          428.72377449474646,
+          534.0243506864387,
+          722.0610938858888
+        ],
+        "parameters": [
+          0.17285501135270223,
+          0.23191002759984375,
+          0.5768897086935041,
+          0.7195406326341592,
+          0.9697882273816192
+        ],
+        "spacing_ratios": [
+          0.30303030303030287,
+          1.717171717171717,
+          0.7070707070707074,
+          1.262626262626262,
+          1.0101010101010106
+        ],
+        "min_pair_separation_mm": 0.8077243334413196,
+        "min_visible_shaft_fraction": 0.4222127292019898,
+        "mean_nearby_ink_density": 1.2376204956637689,
+        "mean_shaft_ink_conflict": 1.5340908589382487,
+        "pairs": [
+          {
+            "station": 127.86498537562616,
+            "separation_mm": 0.8077243334413196,
+            "shaft_length_mm": 8.869828936478116,
+            "visible_fraction": 0.6034789625356773
+          },
+          {
+            "station": 172.9938037434942,
+            "separation_mm": 1.5624037321531796,
+            "shaft_length_mm": 4.357479626980709,
+            "visible_fraction": 0.8758712615570196
+          },
+          {
+            "station": 428.72377449474646,
+            "separation_mm": 0.9854568375196431,
+            "shaft_length_mm": 8.507166676166372,
+            "visible_fraction": 1.0
+          },
+          {
+            "station": 534.0243506864387,
+            "separation_mm": 4.1518521019032235,
+            "shaft_length_mm": 8.786026656089186,
+            "visible_fraction": 0.7842858698048829
+          },
+          {
+            "station": 722.0610938858888,
+            "separation_mm": 2.1205113701895524,
+            "shaft_length_mm": 6.349081178794934,
+            "visible_fraction": 0.4222127292019898
+          }
+        ]
+      },
+      {
+        "route": 2,
+        "stations": [
+          22.432649255203867,
+          127.11834577948856,
+          239.28159205550793,
+          336.489738828058,
+          441.17543535234273
+        ],
+        "parameters": [
+          0.0485897964724818,
+          0.2747817220480924,
+          0.5163847472594816,
+          0.7253732069183573,
+          0.9516510772566338
+        ],
+        "spacing_ratios": [
+          1.129032258064516,
+          1.2096774193548392,
+          1.0483870967741937,
+          1.1290322580645162,
+          0.483870967741935
+        ],
+        "min_pair_separation_mm": 0.10883702313613307,
+        "min_visible_shaft_fraction": 0.0,
+        "mean_nearby_ink_density": 1.4748536246269353,
+        "mean_shaft_ink_conflict": 2.1911887695659007,
+        "pairs": [
+          {
+            "station": 22.432649255203867,
+            "separation_mm": 4.508306347813271,
+            "shaft_length_mm": 8.828459072488846,
+            "visible_fraction": 1.0
+          },
+          {
+            "station": 127.11834577948856,
+            "separation_mm": 1.8981845094882597,
+            "shaft_length_mm": 8.236047436380778,
+            "visible_fraction": 0.18990934543943763
+          },
+          {
+            "station": 239.28159205550793,
+            "separation_mm": 4.744388528873553,
+            "shaft_length_mm": 3.5975235739556304,
+            "visible_fraction": 0.0
+          },
+          {
+            "station": 336.489738828058,
+            "separation_mm": 2.4963503990977616,
+            "shaft_length_mm": 6.136034407766181,
+            "visible_fraction": 0.04925310394070022
+          },
+          {
+            "station": 441.17543535234273,
+            "separation_mm": 0.10883702313613307,
+            "shaft_length_mm": 3.549003995713927,
+            "visible_fraction": 1.0
+          }
+        ]
+      },
+      {
+        "route": 3,
+        "stations": [
+          45.270504404524964,
+          105.63117694389159,
+          196.1721857529415,
+          339.52878303393726,
+          369.7091193036205
+        ],
+        "parameters": [
+          0.09978700202542153,
+          0.23574021867940811,
+          0.4391976210597089,
+          0.7608424308285098,
+          0.8272556938355413
+        ],
+        "spacing_ratios": [
+          0.6779661016949153,
+          1.0169491525423726,
+          1.6101694915254243,
+          0.33898305084745717,
+          1.3559322033898304
+        ],
+        "min_pair_separation_mm": 1.0469645147690974,
+        "min_visible_shaft_fraction": 0.0,
+        "mean_nearby_ink_density": 1.100289883126847,
+        "mean_shaft_ink_conflict": 1.9370778405733176,
+        "pairs": [
+          {
+            "station": 45.270504404524964,
+            "separation_mm": 2.431287089588677,
+            "shaft_length_mm": 3.479570642390947,
+            "visible_fraction": 0.0
+          },
+          {
+            "station": 105.63117694389159,
+            "separation_mm": 2.178038702225521,
+            "shaft_length_mm": 8.942011547262373,
+            "visible_fraction": 1.0
+          },
+          {
+            "station": 196.1721857529415,
+            "separation_mm": 3.3540075131042166,
+            "shaft_length_mm": 6.57734440731865,
+            "visible_fraction": 1.0
+          },
+          {
+            "station": 339.52878303393726,
+            "separation_mm": 2.680104315051717,
+            "shaft_length_mm": 7.948212827826738,
+            "visible_fraction": 0.6929474256201328
+          },
+          {
+            "station": 369.7091193036205,
+            "separation_mm": 1.0469645147690974,
+            "shaft_length_mm": 4.8745943409331725,
+            "visible_fraction": 0.1297141217268014
+          }
+        ]
+      }
+    ],
+    "max_spacing_deviation": 0.7171717171717169,
+    "min_pair_separation_mm": 0.10883702313613307,
+    "min_visible_shaft_fraction": 0.0,
+    "mean_nearby_ink_density": 1.2709213344725172,
+    "mean_shaft_ink_conflict": 1.8874524896924894,
+    "mean_visible_shaft_fraction": 0.5831781879884428
+  },
+  "exported": {
+    "pillar_exclusion_radii": [
+      55.0,
+      35.0
+    ],
+    "bank": {
+      "track": 2,
+      "angle_degrees": 180.0,
+      "train_fade": 75.0
+    },
+    "pillar_pairs_removed": 9,
+    "pairs_per_track": [
+      2,
+      1,
+      3
+    ],
+    "kept_stations": [
+      [
+        111.19740845842689,
+        534.1446942020863
+      ],
+      [
+        240.6816439239178
+      ],
+      [
+        3.956977422025145,
+        193.89189367923208,
+        371.9558776703636
+      ]
+    ],
+    "removed_stations": [
+      [
+        254.16550504783288,
+        395.1479336290527,
+        689.0267988406094
+      ],
+      [
+        39.45600720064226,
+        142.04162592231216,
+        329.45766012536285,
+        404.4240738065832
+      ],
+      [
+        106.83839039467891,
+        280.9453969637853
+      ]
+    ],
+    "spacing_policy": "Keep the initial outer spacing, allowing empty spans through the central knot.",
+    "train_protected_radius_in_spatial_units": 22.0
+  },
+  "spacing_note": "The optimized uniform layout is the starting grid; central pairs are omitted in the export."
+}

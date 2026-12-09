@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 import numpy as np
 from shapely import STRtree
-from shapely.geometry import LineString, Point, Polygon
+from shapely.geometry import LineString, MultiPoint, Point, Polygon
 
 from .canal_geometry import CanalMesh, CanalPath, periodic_bspline
 from .canal_junctions import polygons, records
@@ -92,8 +92,13 @@ def iron_segments(reference):
     return segments
 
 
-def feasible_bands(path, reference, samples=4096, margin=0.6):
+def feasible_bands(path, reference, samples=4096, margin=None):
     from .plotter import line_parts
+
+    if margin is None:
+        margin = getattr(getattr(path, "profile", None), "clearance_margin", 0.6)
+    faces = getattr(path, "face_signs", (1,))
+    arena = 100.0 * max(1, getattr(reference, "depth_scale", 1))
 
     items = records(
         [
@@ -114,19 +119,31 @@ def feasible_bands(path, reference, samples=4096, margin=0.6):
     layout = detail_layout(CanalPath(path.source), reference, 2)
     head = layout.head
     scale = layout.head_scale
-    side = layout.head_side
+    side = layout.inward_side(path)
     shift = side * (path.width_at(head) / 2 + 0.25 - 5.1 * scale)
     annex = CanalMesh(path)
-    RotondeHeadPools().build(
-        annex, Chart(path, head, side=side, scale=scale, shift=shift, rigid=True)
-    )
-    annex_ceiling = 100.0
+    if getattr(path.detail_options, "head_pools", True):
+        for face in faces:
+            RotondeHeadPools().build(
+                annex, Chart(path, head, side=side, scale=scale, shift=shift, rigid=True, face=face)
+            )
+    annex_ceiling = arena
     for r in records(annex.primitives):
         for index in tree.query(r.polygon):
             other = items[int(index)]
             overlap = r.polygon.intersection(other.polygon)
             da, db, dc = (a - b for a, b in zip(other.plane, r.plane))
             values = [da * x + db * z + dc for p in polygons(overlap) for x, z in p.exterior.coords]
+            if values:
+                annex_ceiling = min(annex_ceiling, min(values) - 1.0)
+        for index in member_tree.query(r.polygon):
+            a, b, line = members[int(index)]
+            pa, pb, pc = r.plane
+            values = [
+                a.y + (b.y - a.y) * line.project(Point(x, z)) / line.length - (pa * x + pb * z + pc)
+                for part in line_parts(line.intersection(r.polygon))
+                for x, z in (part.coords[0], part.coords[-1])
+            ]
             if values:
                 annex_ceiling = min(annex_ceiling, min(values) - 1.0)
     anchors = {
@@ -162,7 +179,16 @@ def feasible_bands(path, reference, samples=4096, margin=0.6):
         f0, f1 = path.frame(s - step / 2), path.frame(s + step / 2)
         w0, w1 = path.width_at(s - step / 2) / 2, path.width_at(s + step / 2) / 2
         points = [f0.point(-w0), f1.point(-w1), f1.point(w1), f0.point(w0)]
-        region = Polygon([(p.x, p.z) for p in points])
+        if len(faces) == 2:
+            points = [
+                f.point(side * w, face * path.style.quay_height)
+                for f, w in ((f0, w0), (f1, w1))
+                for side in (-1, 1)
+                for face in faces
+            ]
+            region = MultiPoint([(p.x, p.z) for p in points]).convex_hull
+        else:
+            region = Polygon([(p.x, p.z) for p in points])
         if not region.is_valid:
             region = region.buffer(0)
         feature_height = getattr(path, "structure_height_at", lambda _: path.style.quay_height)
@@ -170,7 +196,11 @@ def feasible_bands(path, reference, samples=4096, margin=0.6):
             side * w * f.across.y + height * f.normal.y
             for f, w, station in ((f0, w0, s - step / 2), (f1, w1, s + step / 2))
             for side in (-1, 1)
-            for height in (0, feature_height(station))
+            for height in (
+                (-feature_height(station), feature_height(station))
+                if len(faces) == 2
+                else (0, feature_height(station))
+            )
         ]
         residual_low, residual_high = min(residuals), max(residuals)
         forbidden = []
@@ -182,10 +212,11 @@ def feasible_bands(path, reference, samples=4096, margin=0.6):
                 a * x + b * z + c for poly in polygons(overlap) for x, z in poly.exterior.coords
             ]
             if depths:
+                padding = margin + (0 if getattr(path, "in_twist", lambda _: False)(s) else 0.6)
                 forbidden.append(
                     (
-                        min(depths) - residual_high - margin - 0.6,
-                        max(depths) - residual_low + margin + 0.6,
+                        min(depths) - residual_high - padding,
+                        max(depths) - residual_low + padding,
                     )
                 )
         surface_layers = len(merge_intervals(forbidden))
@@ -198,30 +229,35 @@ def feasible_bands(path, reference, samples=4096, margin=0.6):
             lower, upper = [], []
             for part in line_parts(line.intersection(region)):
                 for x, z in (part.coords[0], part.coords[-1]):
+                    depth = a.y + (b.y - a.y) * line.project(Point(x, z)) / line.length
+                    if getattr(path, "in_twist", lambda _: False)(s):
+                        lower.append(depth - residual_high - 0.18)
+                        upper.append(depth - residual_low + 0.18)
+                        continue
                     lateral = (
                         (x - frame.origin.x) * frame.across.x
                         + (z - frame.origin.z) * frame.across.z
                     ) / across_plan_squared
                     residual = lateral * frame.across.y
-                    depth = a.y + (b.y - a.y) * line.project(Point(x, z)) / line.length
                     quay = (
-                        path.style.quay_height * frame.normal.y
+                        path.style.quay_height
+                        * (abs(frame.normal.y) if len(faces) == 2 else frame.normal.y)
                         if abs(lateral) >= path.water_width_at(s) / 2
                         else 0.0
                     )
                     lower.append(depth - residual - quay - 0.18)
-                    upper.append(depth - residual + 0.18)
+                    upper.append(depth - residual + (quay if len(faces) == 2 else 0) + 0.18)
             if lower:
                 forbidden.append((min(lower), max(upper)))
         merged = merge_intervals(forbidden)
         intervals = []
-        cursor = -100.0
+        cursor = -arena
         for a, b in merged:
             if a > cursor + 0.05:
                 intervals.append((cursor, a))
             cursor = max(cursor, b)
-        if cursor < 100:
-            intervals.append((cursor, 100.0))
+        if cursor < arena:
+            intervals.append((cursor, arena))
         mode = next(
             (stop.mode for stop in ITINERARY if in_window(i / samples, stop.start, stop.end)), None
         )
@@ -230,7 +266,7 @@ def feasible_bands(path, reference, samples=4096, margin=0.6):
         elif merged and mode == "under":
             intervals = intervals[:1]
         elif surface_layers >= 2 and mode == "middle":
-            intervals = [p for p in intervals if p[0] > -99 and p[1] < 99]
+            intervals = [p for p in intervals if p[0] > -arena + 1 and p[1] < arena - 1]
         for stop in ITINERARY:
             if stop.mode == "middle" and in_window(i / samples, stop.start, stop.end):
                 low, high = middle_limits[stop.number]
@@ -293,7 +329,8 @@ def solve_middle_depth(path, reference, samples=4096):
     low = np.maximum.reduce([np.roll(bounds[:, 0], k) for k in support]) + 0.1
     high = np.minimum.reduce([np.roll(bounds[:, 1], k) for k in support]) - 0.1
     if np.any(low > high):
-        raise ValueError("The middle corridor is too narrow for a smooth depth curve")
+        phases = (np.flatnonzero(low > high)[:8] / samples).tolist()
+        raise ValueError(f"The middle corridor is too narrow for a smooth depth curve at {phases}")
     values = np.clip(np.zeros(samples), low, high)
     for _ in range(1800):
         values = np.clip(

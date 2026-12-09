@@ -6,6 +6,7 @@ import numpy as np
 from shapely import union_all
 from shapely.geometry import LineString
 
+from .geometry import Vec3
 from .metro_export import validate_plot
 from .plotter import HiddenLineSolver
 from .projection import Projection
@@ -44,6 +45,7 @@ def audit_canal(mesh, camera):
         "features": {},
         "max_bank_seam_tangent_degrees": 0.0,
     }
+    report["canal_faces"] = len(getattr(mesh, "face_signs", (1,)))
     for name, primitive in mesh.boundaries.items():
         pts = primitive.points
         require(len(pts) > 20, f"{name} has no complete sampled boundary")
@@ -55,11 +57,16 @@ def audit_canal(mesh, camera):
         )
         report["closed_bank_curves"] += 1
         report["max_seam_error"] = max(report["max_seam_error"], error)
-        side = -1 if name.startswith("left") else 1
-        z = 0 if name.endswith("water bank") else path.style.quay_height
+        side = getattr(primitive, "boundary_side", -1 if name.startswith("left") else 1)
+        z = getattr(
+            primitive,
+            "boundary_height",
+            0 if name.endswith("water bank") else path.style.quay_height,
+        )
 
         def point(s):
-            width = path.width_at(s) if name.endswith("outer quay") else path.water_width_at(s)
+            outer = getattr(primitive, "boundary_outer", name.endswith("outer quay"))
+            width = path.width_at(s) if outer else path.water_width_at(s)
             return path.point(s, side * width / 2, z)
 
         eps = 1e-4
@@ -73,7 +80,11 @@ def audit_canal(mesh, camera):
         report["max_bank_seam_tangent_degrees"] = max(
             report["max_bank_seam_tangent_degrees"], angle
         )
-    require(report["closed_bank_curves"] == 6, "Both water banks and both quay edges are required")
+    expected = 10 if len(getattr(mesh, "face_signs", (1,))) == 2 else 6
+    require(
+        report["closed_bank_curves"] == expected,
+        "Water and quay boundaries must close on every face",
+    )
     for s in np.linspace(0, path.length, 1024, endpoint=False):
         f = path.frame(s)
         require(abs(f.tangent.dot(f.across)) < 1e-8, "Canal frame is not perpendicular")
@@ -87,15 +98,25 @@ def audit_canal(mesh, camera):
         # The plotting camera must see water width, not an edge-on collapsed strip.
         a, b = camera.project(f.point(-width / 2)), camera.project(f.point(width / 2))
         require(
-            math.hypot(a[0] - b[0], a[1] - b[1]) > width * 0.72,
+            getattr(path, "in_twist", lambda _: False)(s)
+            or math.hypot(a[0] - b[0], a[1] - b[1]) > width * 0.72,
             "The water face rolls edge-on in the composition",
         )
         report["minimum_water_width"] = min(report["minimum_water_width"], width)
         report["minimum_quay_width"] = min(report["minimum_quay_width"], quay)
         report["maximum_inner_bend_fraction"] = max(report["maximum_inner_bend_fraction"], fraction)
+    front_features = {
+        (feature.kind, feature.station)
+        for feature in mesh.features
+        if getattr(feature, "face", 1) == 1
+    }
     for feature in mesh.features:
         require(math.isfinite(feature.station), "Feature station is not finite")
-        report["features"][feature.kind] = report["features"].get(feature.kind, 0) + 1
+        if (
+            getattr(feature, "face", 1) == 1
+            or (feature.kind, feature.station) not in front_features
+        ):
+            report["features"][feature.kind] = report["features"].get(feature.kind, 0) + 1
         for station, lateral in feature.footprint:
             require(
                 math.isfinite(station) and math.isfinite(lateral), "Feature has invalid coordinates"
@@ -123,7 +144,8 @@ def audit_canal(mesh, camera):
                     "A water ripple leaves its curved water surface",
                 )
             require(
-                max(q.z for q in p.points) - min(q.z for q in p.points) < 1e-6,
+                getattr(p, "material_ripple", False)
+                or max(q.z for q in p.points) - min(q.z for q in p.points) < 1e-6,
                 "A water ripple is not aligned",
             )
     if any(kind.startswith("paired head basins") for kind in report["features"]):
@@ -134,6 +156,66 @@ def audit_canal(mesh, camera):
             "Rotonde-side basins must form a mirrored pair",
         )
         report["Rotonde_side_basins"] = 2
+    if report["canal_faces"] == 2:
+        mirrored = 0
+        for name, upper in mesh.boundaries.items():
+            if name.startswith("underside") or name.endswith("water bank"):
+                continue
+            lower = mesh.boundaries["underside " + name]
+            require(len(upper.points) == len(lower.points), "Canal faces have different sampling")
+            for frame, a, b in zip(mesh.frames, upper.points, lower.points):
+                reflected = a - frame.normal * (2 * (a - frame.origin).dot(frame.normal))
+                require(distance(reflected, b) < 1e-7, "Upper and lower quays are not symmetric")
+            mirrored += 1
+        report["mirrored_quay_boundaries"] = mirrored
+    spans = getattr(getattr(path, "profile", None), "twist_spans", ())
+    if spans:
+        twists = []
+        for index, (start, end) in enumerate(spans):
+            angles = []
+            for phase in np.linspace(start, end, 257):
+                station = phase * path.length
+                frame = path.frame(station)
+                across = Vec3(0, 1, 0).cross(frame.tangent).unit()
+                normal = frame.tangent.cross(across).unit()
+                bank = math.radians(path.profile.outer_bank_degrees * path.outer_weight(station))
+                other = sum(
+                    path.twist_component(station, j) for j in range(len(spans)) if j != index
+                )
+                angles.append(
+                    math.atan2(frame.across.dot(normal), frame.across.dot(across)) - bank - other
+                )
+            angles = np.unwrap(angles)
+            turns = float((angles[-1] - angles[0]) / math.tau)
+            expected = path.profile.twist_degrees / 360
+            require(
+                abs(turns - expected) < 1e-7, "A canal twist does not match its specified angle"
+            )
+            twists.append({"start": start, "end": end, "turns": turns, "degrees": turns * 360})
+        report["twists"] = twists
+        report["twist_turns"] = sum(t["turns"] for t in twists)
+        total_angles = []
+        for phase in np.linspace(0, 1, 1025):
+            station = phase * path.length
+            frame = path.frame(station)
+            across = Vec3(0, 1, 0).cross(frame.tangent).unit()
+            normal = frame.tangent.cross(across).unit()
+            bank = math.radians(path.profile.outer_bank_degrees * path.outer_weight(station))
+            total_angles.append(
+                math.atan2(frame.across.dot(normal), frame.across.dot(across)) - bank
+            )
+        total_angles = np.unwrap(total_angles)
+        actual_turns = float((total_angles[-1] - total_angles[0]) / math.tau)
+        require(
+            abs(actual_turns - len(spans) * expected) < 1e-7,
+            "The complete ribbon winding does not match its twist regions",
+        )
+        report["actual_twist_turns"] = actual_turns
+        half = len(spans) // 2
+        report["symmetric_twist_layout"] = len(spans) % 2 == 0 and all(
+            all(abs(b - a - 0.5) < 1e-9 for a, b in zip(first, second))
+            for first, second in zip(spans[:half], spans[half:])
+        )
     report.update(
         {
             "closure_tolerance": 1e-7,

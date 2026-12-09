@@ -1,23 +1,27 @@
 # Iterating on Stalingrad
 
-The current composition is the three-body metro in `output/three_body/`.
-The city and Möbius studies remain available through their existing scripts.
+The current composition is the canal braid in
+`output/canal_braid/twist_placements/04-outer-and-central/`. Its profile and
+decorations live together in `stalingrad/canal_placements.py`. The standalone
+metro, Rotonde, city and Möbius studies remain available through their scripts.
 
 ## Daily commands
 
 ```sh
+uv run python sketch_canal_itinerary.py --quick
+uv run python sketch_canal_itinerary.py
 uv run python sketch_three_body_metro.py
 uv run python sketch_three_body_metro.py --draft
 uv run python sketch_rotondes.py
-uv run python sketch_canal_itinerary.py --quick
 uv run python -m unittest discover -s tests -q
 uv run ruff check .
 uv run ruff format --check .
 ```
 
-Drafts use coarser visibility surfaces and a smaller PNG. They go into
-`output/three_body/draft/`, keeping the final drawing available. `--output`
-chooses a separate directory for a variant.
+The canal's `--quick` run keeps the final geometry and audits, omits derived
+sheets and writes a smaller PNG into the current drawing's `draft/` directory.
+The standalone metro's `--draft` uses coarser visibility surfaces in
+`output/three_body/draft/`. `--output` chooses a separate directory for a variant.
 
 Pillar layouts are cached in `.cache/placements/`. Geometry, options, camera,
 page dimensions, source code and the dependency lock contribute to the key.
@@ -28,6 +32,11 @@ the layout was reused and the time spent in each stage.
 
 | Change | Source |
 | --- | --- |
+| Current canal profile, boat settings and accepted output | `stalingrad/canal_placements.py` |
+| Canal width, twist winding and gradual lock approaches | `stalingrad/canal_profile.py` |
+| Lock, pool and boat details | `stalingrad/canal_details.py` |
+| Boat display frame and landmark layout | `stalingrad/canal_layout.py` |
+| Canal depth, scene and render caches | `stalingrad/canal_iteration.py`, `stalingrad/canal_output_cache.py` |
 | Track width, bay spacing, pillar count, visibility resolution and enabled components | `MetroOptions` in `stalingrad/metro_scene.py` |
 | Plan curves, depth, frame transport and periodic banking | `stalingrad/orbit_paths.py` |
 | Shared local frames and component transforms | `stalingrad/ribbon_geometry.py` |
@@ -53,6 +62,9 @@ so moving or resizing a building does not rebuild them.
 The selected canal braid separates shape, depth, layout, decoration and export.
 Its metro, solved depth and undecorated ribbon have independent caches.
 See [CANAL_BRAID.md](CANAL_BRAID.md) for its tested contracts and commands.
+Outside-boat pose and size changes reuse the depth and ribbon; decoration source
+and all detail parameters still invalidate the scene. In-water boat clearance,
+lock positions and carrier geometry invalidate the depth solve as needed.
 
 ## Reuse the scene from Python
 

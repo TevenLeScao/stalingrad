@@ -7,11 +7,23 @@ prevents the inner bank and quays folding inside small returns.
 
 import math
 from dataclasses import dataclass
+from functools import wraps
 
 import numpy as np
 
 from .geometry import Mesh, Vec3
 from .ribbon_geometry import RibbonFrame
+
+
+def memoized_frame(function):
+    @wraps(function)
+    def frame(path, station):
+        key = (function.__qualname__, float(station))
+        if key not in path._frame_cache:
+            path._frame_cache[key] = function(path, station)
+        return path._frame_cache[key]
+
+    return frame
 
 
 def periodic_bspline(values, phase, derivative=False):
@@ -73,7 +85,8 @@ class CanalPath:
         self.source, self.style, self.samples = source, style, samples
         self.length = source.length
         self.width = style.water_width + 2 * style.quay_width
-        self.depth_profile = None
+        self._frame_cache = {}
+        self._depth_profile = None
         points = np.array(
             [
                 [
@@ -103,6 +116,21 @@ class CanalPath:
         self._half_width = sum(np.roll(eroded, int(k)) * w for k, w in zip(offsets, kernel))
         self._curvature = curvature
 
+    @property
+    def depth_profile(self):
+        return self._depth_profile
+
+    @depth_profile.setter
+    def depth_profile(self, value):
+        self._depth_profile = value
+        self._frame_cache.clear()
+
+    def __getstate__(self):
+        state = dict(self.__dict__)
+        state["_frame_cache"] = {}
+        return state
+
+    @memoized_frame
     def frame(self, station):
         parent = self.source.frame(station)
         # Material sections follow the plan tangent. Changing a crossing's
@@ -208,13 +236,16 @@ class CanalRibbon:
     def build(self):
         path = self.path
         mesh = CanalMesh(path)
+        faces = getattr(path, "face_signs", (1,))
+        mesh.face_signs = faces
         n = max(128, math.ceil(path.length / path.style.step))
         stations = list(np.linspace(0, path.length, n + 1))
 
         def edge_points(s):
             f = path.frame(s)
             return [
-                f.point(side * width, z)
+                f.point(side * width, face * z)
+                for face in faces
                 for side in (-1, 1)
                 for width, z in (
                     (path.water_width_at(s) / 2, 0),
@@ -239,6 +270,8 @@ class CanalRibbon:
         ]
         n = len(stations) - 1
         frames = [path.frame(float(s)) for s in stations]
+        mesh.frames = tuple(frames)
+        mesh.stations = tuple(stations)
         water = [path.water_width_at(float(s)) / 2 for s in stations]
         outer = [path.width_at(float(s)) / 2 for s in stations]
         height = path.style.quay_height
@@ -256,40 +289,58 @@ class CanalRibbon:
                 ),
             )
             for side in (-1, 1):
+                for face in faces:
+                    z = face * height
+                    surface_quad(
+                        mesh,
+                        (
+                            a.point(side * water[i], z),
+                            b.point(side * water[i + 1], z),
+                            b.point(side * outer[i + 1], z),
+                            a.point(side * outer[i], z),
+                        ),
+                        "#c9c1aa",
+                    )
+                lower = -height if len(faces) == 2 else 0
                 surface_quad(
                     mesh,
                     (
-                        a.point(side * water[i], height),
-                        b.point(side * water[i + 1], height),
-                        b.point(side * outer[i + 1], height),
-                        a.point(side * outer[i], height),
-                    ),
-                    "#c9c1aa",
-                )
-                surface_quad(
-                    mesh,
-                    (
-                        a.point(side * water[i], 0),
-                        b.point(side * water[i + 1], 0),
+                        a.point(side * water[i], lower),
+                        b.point(side * water[i + 1], lower),
                         b.point(side * water[i + 1], height),
                         a.point(side * water[i], height),
                     ),
                     "#b6ae98",
                 )
+                if len(faces) == 2:
+                    surface_quad(
+                        mesh,
+                        (
+                            a.point(side * outer[i], lower),
+                            b.point(side * outer[i + 1], lower),
+                            b.point(side * outer[i + 1], height),
+                            a.point(side * outer[i], height),
+                        ),
+                        "#b6ae98",
+                    )
             for p in mesh.primitives[before:]:
                 p.canal_stations = (float(stations[i]), float(stations[i + 1]))
                 p.canal_shell = True
 
         for side, name in ((-1, "left"), (1, "right")):
-            for part, offsets, z in (
-                ("water bank", water, 0),
-                ("quay lip", water, height),
-                ("outer quay", outer, height),
-            ):
-                key = f"{name} {part}"
+            sections = [("water bank", water, 0, 1)]
+            sections.extend(
+                (part, offsets, face * height, face)
+                for face in faces
+                for part, offsets in (("quay lip", water), ("outer quay", outer))
+            )
+            for part, offsets, z, face in sections:
+                key = ("underside " if face < 0 else "") + f"{name} {part}"
                 points = tuple(f.point(side * w, z) for f, w in zip(frames, offsets))
-                owner = f"{mesh.owner} / {key}"
-                primitive = add_line(mesh, owner, points)
+                primitive = add_line(mesh, f"{mesh.owner} / {key}", points)
+                primitive.boundary_side = side
+                primitive.boundary_height = z
+                primitive.boundary_outer = part == "outer quay"
                 mesh.boundaries[key] = primitive
 
         # Quay joints stop at the water edge; they never resemble rail sleepers.
@@ -299,17 +350,36 @@ class CanalRibbon:
             for side in (-1, 1):
                 inner = path.water_width_at(station) / 2 + 0.18
                 outer_edge = path.width_at(station) / 2 - 0.15
-                add_line(
-                    mesh,
-                    "02 / CANAL BRAID / paving joints",
-                    (
-                        path.point(station, side * inner, height + 0.02),
-                        path.point(station, side * outer_edge, height + 0.02),
-                    ),
-                )
+                for face in faces:
+                    p = add_line(
+                        mesh,
+                        "02 / CANAL BRAID / "
+                        + ("underside " if face < 0 else "")
+                        + "paving joints",
+                        (
+                            path.point(station, side * inner, face * (height + 0.02)),
+                            path.point(station, side * outer_edge, face * (height + 0.02)),
+                        ),
+                    )
+                    if len(faces) == 2:
+                        p.surface_facing = (path.frame(station).normal * face,) * len(p.points)
 
         # Short, uneven horizontal water strokes rather than transverse track ties.
         for row, station in enumerate(np.arange(1.27, path.length, 3.4)):
+            if getattr(path, "in_twist", lambda _: False)(station):
+                half = path.water_width_at(station) / 2
+                for offset in (-half * 0.53, half * 0.1, half * 0.55):
+                    coordinates = [
+                        (float(station + t), float(offset + t * 0.22), 0.025)
+                        for t in np.linspace(-0.8, 0.8, 9)
+                    ]
+                    p = add_line(
+                        mesh, f"{mesh.owner} / water ripples", [path.point(*c) for c in coordinates]
+                    )
+                    p.water_coordinates = tuple(coordinates)
+                    p.canal_stations = tuple(c[0] for c in coordinates)
+                    p.material_ripple = True
+                continue
             f = path.frame(station)
             half = path.water_width_at(station) / 2
             for offset in (-half * 0.53, half * (0.10 if row % 2 else -0.12), half * 0.55):
@@ -358,4 +428,20 @@ class CanalRibbon:
                     length *= 0.65
                     if length < 0.3:
                         break
+        if len(faces) == 2:
+            ripples = [p for p in mesh.primitives if hasattr(p, "water_coordinates")]
+            for p in ripples:
+                p.surface_facing = tuple(path.frame(c[0]).normal for c in p.water_coordinates)
+                coordinates = tuple(
+                    (station, lateral, -z) for station, lateral, z in p.water_coordinates
+                )
+                underside = add_line(
+                    mesh,
+                    f"{mesh.owner} / underside water ripples",
+                    [path.point(*c) for c in coordinates],
+                )
+                underside.water_coordinates = coordinates
+                underside.canal_stations = tuple(c[0] for c in coordinates)
+                underside.material_ripple = True
+                underside.surface_facing = tuple(path.frame(c[0]).normal * -1 for c in coordinates)
         return mesh

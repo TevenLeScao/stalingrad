@@ -1,0 +1,23 @@
+{
+  "paths": 2665,
+  "length_mm": 17372.2,
+  "min_fragment_mm": 0.55,
+  "pen_width_mm": 0.3,
+  "metro_trains": 2,
+  "canal_circuits": 1,
+  "water_track": 3,
+  "width_mm": 297,
+  "height_mm": 210,
+  "landmarks": {
+    "Rotonde-side paired basins": 431.6834377519375,
+    "bathing pools": 176.49896850683447,
+    "lock chamber 1": 29.82571731851453,
+    "lock chamber 2": 252.4056973074289,
+    "barge": 405.6508522235453
+  },
+  "projection": {
+    "scale": 1.1746209487147183,
+    "offset_x": 148.40902685310138,
+    "offset_y": 106.60470798031463
+  }
+}

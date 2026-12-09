@@ -1,18 +1,57 @@
 """Independent stages must invalidate their own caches, not unrelated art edits."""
 
+import shutil
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
 
-from stalingrad.canal_iteration import depth_key
+from stalingrad.canal_iteration import depth_key, scene_key
 from stalingrad.canal_profile import CanalDetailOptions, CanalProfile
 from stalingrad.iteration_cache import IterationCache, module_dependencies, source_fingerprint
 
 
 class IterationCacheTests(unittest.TestCase):
+    def test_outside_boat_edits_reuse_depth_but_invalidate_the_decorated_scene(self):
+        root = Path(__file__).resolve().parents[1]
+        details = CanalDetailOptions(boat_outside=True, boat_phase=0.918, boat_scale=2.3)
+        changed = replace(details, boat_phase=0.9, boat_scale=3, boat_from_below=True)
+        before = depth_key(root, "metro", CanalProfile(), details)
+        after = depth_key(root, "metro", CanalProfile(), changed)
+        self.assertEqual(before, after)
+        self.assertNotEqual(scene_key(root, before, details), scene_key(root, after, changed))
+        inside = replace(details, boat_outside=False)
+        self.assertNotEqual(before, depth_key(root, "metro", CanalProfile(), inside))
+        self.assertNotEqual(
+            depth_key(root, "metro", CanalProfile(), inside),
+            depth_key(root, "metro", CanalProfile(), replace(inside, boat_scale=3)),
+        )
+
+    def test_boat_pose_source_is_separate_from_depth_dependencies(self):
+        project = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            shutil.copytree(
+                project / "stalingrad",
+                root / "stalingrad",
+                ignore=shutil.ignore_patterns("__pycache__"),
+            )
+            details = CanalDetailOptions(boat_outside=True)
+            before = depth_key(root, "metro", CanalProfile(), details)
+            decorated = scene_key(root, before, details)
+            path = root / "stalingrad/canal_layout.py"
+            source = path.read_text()
+            path.write_text(
+                source.replace("65 if from_below else -25", "66 if from_below else -25")
+            )
+            self.assertEqual(before, depth_key(root, "metro", CanalProfile(), details))
+            self.assertNotEqual(decorated, scene_key(root, before, details))
+            path.write_text(source.replace("abs(value) < 1e-8", "abs(value) < 1e-7"))
+            self.assertNotEqual(before, depth_key(root, "metro", CanalProfile(), details))
+
     def test_metro_dependencies_ignore_canal_edits_but_include_shared_geometry(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

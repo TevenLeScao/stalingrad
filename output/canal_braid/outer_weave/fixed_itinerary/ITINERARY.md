@@ -1,5 +1,7 @@
 # Fixed clockwise itinerary
 
+The canal now makes two symmetric, gradual 180-degree turns along the full outer reaches, about 3.7 times longer than before, at station fractions 0.242–0.499 and 0.742–0.999. Both faces have matching water texture, quays and structures. The material width remains constant within the turns; their projection naturally narrows as the ribbon stands edge-on. `canal_twists_a4.svg/png` shows the two enlarged twists. Existing crossing orders are retained.
+
 The numbered check maps the twelve supplied stops, starting at the upper-left loop and travelling clockwise. Paired under/over instructions mean the canal occupies the middle layer of the other two branches, including two branches of the same metro.
 
 1. Over

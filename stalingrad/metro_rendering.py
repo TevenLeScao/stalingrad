@@ -11,48 +11,65 @@ from .svg import SVG_HEADER, parse_polyline_path
 
 
 def join_nearby_paths(lines, gap=0.45):
-    """Weld aligned tiny visibility gaps without spanning a bridge or a train."""
+    """Resolve compatible endpoints once, then assemble non-cyclic chains."""
     paths = [list(line.coords) for line in lines]
-    while True:
-        # Query only neighboring endpoints. Scanning every pair on each join
-        # made fragmented drawings disproportionately expensive to clean up.
-        endpoints = []
-        directions = []
-        for path in paths:
-            for end in (0, -1):
-                point = np.array(path[end])
-                direction = point - np.array(path[1 if end == 0 else -2])
-                direction /= max(np.linalg.norm(direction), 1e-12)
-                endpoints.append(point)
-                directions.append(direction)
-        if not endpoints:
-            break
-        geometry = [Point(point) for point in endpoints]
-        tree = STRtree(geometry)
-        rows, columns = tree.query(geometry, predicate="dwithin", distance=gap + 1e-12)
-        candidates = []
-        for first, second in zip(rows, columns):
-            i, j = int(first) // 2, int(second) // 2
-            if i >= j:
-                continue
-            ia, ib = (0 if int(first) % 2 == 0 else -1), (0 if int(second) % 2 == 0 else -1)
-            pa, pb = endpoints[first], endpoints[second]
-            va, vb = directions[first], directions[second]
-            delta = pb - pa
-            length = float(np.linalg.norm(delta))
-            if length > gap or va.dot(vb) > -0.8:
-                continue
-            if length > 0.02 and (delta.dot(va) < length * 0.5 or delta.dot(vb) > -length * 0.5):
-                continue
-            candidates.append((length, i, j, ia, ib))
-        if not candidates:
-            break
-        _, i, j, ia, ib = min(candidates)
-        a = paths[i] if ia == -1 else paths[i][::-1]
-        b = paths[j] if ib == 0 else paths[j][::-1]
-        paths[i] = a + b
-        paths.pop(j)
-    return [LineString(p) for p in paths]
+    if not paths:
+        return []
+    endpoints, directions = [], []
+    for path in paths:
+        for end in (0, -1):
+            point = np.array(path[end])
+            direction = point - np.array(path[1 if end == 0 else -2])
+            endpoints.append(point)
+            directions.append(direction / max(np.linalg.norm(direction), 1e-12))
+    tree = STRtree([Point(point) for point in endpoints])
+    rows, columns = tree.query(tree.geometries, predicate="dwithin", distance=gap + 1e-12)
+    candidates = []
+    for first, second in zip(rows, columns):
+        first, second = int(first), int(second)
+        if first // 2 >= second // 2:
+            continue
+        delta = endpoints[second] - endpoints[first]
+        length = float(np.linalg.norm(delta))
+        va, vb = directions[first], directions[second]
+        if length > gap or va.dot(vb) > -0.8:
+            continue
+        if length > 0.02 and (delta.dot(va) < length * 0.5 or delta.dot(vb) > -length * 0.5):
+            continue
+        candidates.append((length, first, second))
+    parent = list(range(len(paths)))
+    links = {}
+
+    def root(index):
+        while parent[index] != index:
+            parent[index] = parent[parent[index]]
+            index = parent[index]
+        return index
+
+    for _, first, second in sorted(candidates):
+        a, b = root(first // 2), root(second // 2)
+        if first in links or second in links or a == b:
+            continue
+        links[first], links[second] = second, first
+        parent[max(a, b)] = min(a, b)
+    result, visited = [], set()
+    for index in range(len(paths)):
+        if index in visited:
+            continue
+        entry = next((end for end in (2 * index, 2 * index + 1) if end not in links), None)
+        if entry is None:
+            continue
+        chain = []
+        while True:
+            node, side = divmod(entry, 2)
+            visited.add(node)
+            chain.extend(paths[node] if side == 0 else paths[node][::-1])
+            exit_endpoint = 2 * node + (1 - side)
+            if exit_endpoint not in links:
+                break
+            entry = links[exit_endpoint]
+        result.append(LineString(chain))
+    return result
 
 
 class SparseMetroRenderer(PlotterRenderer):

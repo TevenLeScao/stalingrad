@@ -1,0 +1,50 @@
+{
+  "pillar_exclusion_radii": [
+    55.0,
+    35.0
+  ],
+  "bank": {
+    "track": 2,
+    "angle_degrees": 180.0,
+    "train_fade": 75.0
+  },
+  "pillar_pairs_removed": 9,
+  "pairs_per_track": [
+    2,
+    1,
+    3
+  ],
+  "kept_stations": [
+    [
+      111.19740845842689,
+      534.1446942020863
+    ],
+    [
+      240.6816439239178
+    ],
+    [
+      3.956977422025145,
+      193.89189367923208,
+      371.9558776703636
+    ]
+  ],
+  "removed_stations": [
+    [
+      254.16550504783288,
+      395.1479336290527,
+      689.0267988406094
+    ],
+    [
+      39.45600720064226,
+      142.04162592231216,
+      329.45766012536285,
+      404.4240738065832
+    ],
+    [
+      106.83839039467891,
+      280.9453969637853
+    ]
+  ],
+  "spacing_policy": "Keep the initial outer spacing, allowing empty spans through the central knot.",
+  "train_protected_radius_in_spatial_units": 22.0
+}

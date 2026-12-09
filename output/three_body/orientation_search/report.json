@@ -1,0 +1,211 @@
+{
+  "search": "six deterministic coordinate-descent starts; five periodic roll controls per track",
+  "evaluations": 3036,
+  "objective_weights": {
+    "compression": 0.4,
+    "concentration": 0.75,
+    "variation": 0.6000000000000001,
+    "diagonal_views": 0.15,
+    "train_normal_rotation": 0.45,
+    "roll_smoothness": 0.045
+  },
+  "ink_priority": 3.0,
+  "baseline": {
+    "comfort": [
+      0.0005502844159060182,
+      0.00024679598884013435,
+      0.0005994044972144536
+    ],
+    "visibility_penalty": 0.0,
+    "roll_roughness": 0.0,
+    "ink_concentration": 2.0701266299091374,
+    "ink_variation": 0.6427328773647896,
+    "edge_on_fraction": 0.35656113241762327,
+    "diagonal_fraction": 0.18356035175781474
+  },
+  "optimized": {
+    "comfort": [
+      0.0004646714781689878,
+      0.00014519205016186887,
+      0.0001527310663310749
+    ],
+    "visibility_penalty": 0.0,
+    "roll_roughness": 0.8787782163778847,
+    "ink_concentration": 1.8008446924784602,
+    "ink_variation": 0.5778572498614726,
+    "edge_on_fraction": 0.20032750646088154,
+    "diagonal_fraction": 0.07464164228447163
+  },
+  "baseline_train_geometry": [
+    {
+      "normal_change_degrees": [
+        6.2207230116926775,
+        6.161511229461256
+      ],
+      "coach_length": 8.3,
+      "heading_change_degrees": [
+        9.271289659723205,
+        8.645678334874903
+      ]
+    },
+    {
+      "normal_change_degrees": [
+        6.2091345658072585,
+        6.379075233540648
+      ],
+      "coach_length": 8.3,
+      "heading_change_degrees": [
+        32.565991553058346,
+        23.69247327157433
+      ]
+    },
+    {
+      "normal_change_degrees": [
+        14.946744485581414,
+        5.796083852548942
+      ],
+      "coach_length": 6.800000000000001,
+      "heading_change_degrees": [
+        36.83858973200128,
+        23.407023868523144
+      ]
+    }
+  ],
+  "optimized_train_geometry": [
+    {
+      "normal_change_degrees": [
+        1.6362790664445932,
+        1.2756479234758347
+      ],
+      "coach_length": 8.3,
+      "heading_change_degrees": [
+        9.271289659723205,
+        8.645678334874903
+      ]
+    },
+    {
+      "normal_change_degrees": [
+        3.1527859619690313,
+        2.1430047703772943
+      ],
+      "coach_length": 8.3,
+      "heading_change_degrees": [
+        32.82829402914447,
+        23.69247327157433
+      ]
+    },
+    {
+      "normal_change_degrees": [
+        3.723358662693356,
+        7.1115051099126845
+      ],
+      "coach_length": 6.800000000000001,
+      "heading_change_degrees": [
+        34.37476718586742,
+        23.1513921745475
+      ]
+    }
+  ],
+  "baseline_plot": {
+    "paths": 2302,
+    "length_mm": 15522.2,
+    "min_fragment_mm": 0.55,
+    "pen_width_mm": 0.3
+  },
+  "optimized_plot": {
+    "paths": 2423,
+    "length_mm": 16023.9,
+    "min_fragment_mm": 0.55,
+    "pen_width_mm": 0.3
+  },
+  "validated_geometry": {
+    "loops": 3,
+    "checks_passed": true,
+    "frame_step_limit_degrees": 12,
+    "max_frame_step_degrees": 7.63151504,
+    "max_wheel_contact_error": 0.0,
+    "max_rail_gauge_error": 0.0,
+    "max_deck_width_error": 0.0,
+    "max_nc1_anchor_error": 0.0,
+    "max_coupling_length": 0.870315271,
+    "coach_shells": 9,
+    "arch_panels": 440,
+    "lateral_truss_rows": 6,
+    "closed_frame_period": "one circuit",
+    "knotting_closed_returns_checked": 29,
+    "uniformly_layered_lobes": 0,
+    "minimum_crossing_clearance": 9.999998967
+  },
+  "controls": [
+    [
+      0.14169984664376203,
+      0.2399954670137064,
+      -0.9348814522490004,
+      -0.05993125519478211,
+      -0.3987958514352872
+    ],
+    [
+      -1.1841019172161933,
+      0.36396049222028576,
+      -0.5267103924434353,
+      -0.07796681658067418,
+      0.6549484591092777
+    ],
+    [
+      -0.21256754227024777,
+      -0.779133789226288,
+      -0.14415508847985373,
+      -0.41153652343260894,
+      -0.24250406965495083
+    ]
+  ],
+  "support_parameters": [
+    [
+      0.17285501135270223,
+      0.23191002759984375,
+      0.5768897086935041,
+      0.7195406326341592,
+      0.9697882273816192
+    ],
+    [
+      0.0485897964724818,
+      0.2747817220480924,
+      0.5163847472594816,
+      0.7253732069183573,
+      0.9516510772566338
+    ],
+    [
+      0.09978700202542153,
+      0.23574021867940811,
+      0.4391976210597089,
+      0.7608424308285098,
+      0.8272556938355413
+    ]
+  ],
+  "anchor_roll_degrees": [
+    2.5340068745806525,
+    -2.066492099762983,
+    22.220326985791804
+  ],
+  "scope": "Roll optimization changes banking and projected truss weight; centerline positions and curvature are fixed.",
+  "summary": {
+    "peak_car_tilt_change_degrees": {
+      "before": 14.946744485581414,
+      "after": 7.1115051099126845
+    },
+    "peak_car_heading_change_degrees": {
+      "before": 36.83858973200128,
+      "after": 34.37476718586742
+    },
+    "compressed_truss_view_percent": {
+      "before": 35.65611324176233,
+      "after": 20.032750646088154
+    },
+    "diagonal_truss_view_percent": {
+      "before": 18.356035175781475,
+      "after": 7.464164228447164
+    },
+    "estimated_ink_variation_reduction_percent": 10.093715412428816,
+    "estimated_peak_ink_concentration_reduction_percent": 13.00799349856664
+  }
+}

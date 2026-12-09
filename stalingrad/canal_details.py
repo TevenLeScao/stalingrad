@@ -18,6 +18,7 @@ class CanalFeature:
     station: float
     footprint: tuple
     zone: str = "water"
+    face: int = 1
 
 
 @dataclass
@@ -29,26 +30,34 @@ class Chart:
     shift: float = 0
     scale: float = 1
     height_lean: float = 0
+    face: int = 1
+    rigid_frame: object = None
 
     def point(self, x=0, y=0, z=0):
         x, y, z = x * self.scale, y * self.scale, z * self.scale
         if self.rigid:
-            f = self.path.frame(self.station)
+            f = self.rigid_frame or self.path.frame(self.station)
             return (
                 f.origin
                 + f.tangent * (x + self.height_lean * z)
                 + f.across * (self.shift + self.side * y)
-                + f.normal * z
+                + f.normal * (self.face * z)
             )
-        point = self.path.point(self.station + x, self.shift + self.side * y, z)
+        point = self.path.point(self.station + x, self.shift + self.side * y, self.face * z)
         return point + self.path.frame(self.station + x).tangent * (self.height_lean * z)
 
 
 def stroke(mesh, label, chart, points):
+    if chart.face < 0:
+        label = "underside " + label
     p = add_line(mesh, f"{mesh.owner} / {label}", [chart.point(*p) for p in points])
     p.canal_stations = tuple(
         chart.station if chart.rigid else chart.station + x * chart.scale for x, _, _ in points
     )
+    if len(getattr(chart.path, "face_signs", (1,))) == 2:
+        p.surface_facing = tuple(
+            (chart.rigid_frame or chart.path.frame(s)).normal * chart.face for s in p.canal_stations
+        )
     return p
 
 
@@ -122,6 +131,7 @@ def register(mesh, kind, chart, footprint, zone="water"):
                 for x, y in footprint
             ),
             zone,
+            chart.face,
         )
     )
 
@@ -299,7 +309,7 @@ class LockChamber:
             - 0.05
         )
         inside = outside * 0.54
-        name = f"lock chamber {sum(f.kind == 'lock chamber' for f in mesh.features) + 1}"
+        name = f"lock chamber {sum(f.kind == 'lock chamber' and f.face == chart.face for f in mesh.features) + 1}"
         mesh.landmarks[name] = chart.station
         for side in (-1, 1):
             outline = [
@@ -452,7 +462,8 @@ class LockChamber:
 
 
 class Barge:
-    def build(self, mesh, chart):
+    def build(self, mesh, chart, *, from_below=False):
+        first_primitive = len(mesh.primitives)
         outline = [
             (-6, -0.95),
             (-4.7, -1.5),
@@ -467,7 +478,7 @@ class Barge:
             "barge hull",
             chart,
             outline,
-            0.04,
+            -0.55 if from_below else 0.04,
             1.4,
             lower_outline=[(x * 0.93, y * 0.76) for x, y in outline],
         )
@@ -532,9 +543,114 @@ class Barge:
             1.4,
             1.9,
         )
-        stroke(mesh, "barge mast", chart, [(-3.1, 0, 1.5), (-3.1, 0, 4.1)])
-        stroke(mesh, "barge mooring rope", chart, [(-5.5, 0.9, 1.5), (-7, 2.0, 0.15)])
-        register(mesh, "barge", chart, [(-6, -1.5), (6, 1.5)])
+        if not from_below:
+            stroke(mesh, "barge mast", chart, [(-3.1, 0, 1.5), (-3.1, 0, 4.1)])
+        for side in (-1, 1):
+            for z in (0.4, 0.85):
+                y = side * (1.5 * (0.76 + 0.24 * (z - 0.04) / 1.36) + 0.02)
+                stroke(mesh, "barge hull strakes", chart, [(-4.4, y, z), (3.8, y, z)])
+            for x in (-4.2, 3.6):
+                stroke(
+                    mesh,
+                    "barge hanging fenders",
+                    chart,
+                    [
+                        (x + 0.32 * math.cos(a), side * 1.65, 0.9 + 0.42 * math.sin(a))
+                        for a in np.linspace(0, math.tau, 25)
+                    ],
+                )
+                stroke(
+                    mesh,
+                    "barge fender ropes",
+                    chart,
+                    [(x, side * 1.65, 1.3), (x, side * 1.48, 1.8)],
+                )
+        for x in (-1.3, 1.15):
+            panel(
+                mesh,
+                "barge roof hatches",
+                chart,
+                [(x - 0.48, -0.42), (x + 0.48, -0.42), (x + 0.48, 0.42), (x - 0.48, 0.42)],
+                3.78,
+                opaque=False,
+            )
+            stroke(mesh, "barge hatch hinges", chart, [(x, -0.42, 3.8), (x, 0.42, 3.8)])
+        chimney_side = -1 if from_below and chart.rigid_frame is not None else 1
+        chimney_right = -1.4 if from_below else -1.65
+        chimney_top = 4.8 if from_below else 4.35
+        solid(
+            mesh,
+            "barge chimney",
+            chart,
+            [
+                (-2.0, chimney_side * 0.35),
+                (chimney_right, chimney_side * 0.35),
+                (chimney_right, chimney_side * 0.7),
+                (-2.0, chimney_side * 0.7),
+            ],
+            3.75,
+            chimney_top,
+        )
+        stroke(
+            mesh,
+            "barge chimney hood",
+            chart,
+            [
+                (-2.1, chimney_side * 0.3, chimney_top + 0.05),
+                (chimney_right + 0.1, chimney_side * 0.3, chimney_top + 0.05),
+                (chimney_right + 0.1, chimney_side * 0.75, chimney_top + 0.05),
+                (-2.1, chimney_side * 0.75, chimney_top + 0.05),
+                (-2.1, chimney_side * 0.3, chimney_top + 0.05),
+            ],
+        )
+        for x in (-4.6, 4.3):
+            circle(mesh, "barge deck bollards", chart, x, 0, 0.22, z=1.65)
+            stroke(mesh, "barge bollard handles", chart, [(x - 0.4, 0, 1.75), (x + 0.4, 0, 1.75)])
+        if chart.rigid_frame is None:
+            stroke(mesh, "barge mooring rope", chart, [(-5.5, 0.9, 1.5), (-7, 2.0, 0.15)])
+        elif not from_below:
+            for x, width in ((-6.8, 1.9), (-7.6, 1.4), (-8.4, 0.9)):
+                stroke(
+                    mesh,
+                    "barge exterior wakes",
+                    chart,
+                    [(x, -width, 0.03), (x - 0.2, 0, 0.03), (x, width, 0.03)],
+                )
+        if from_below:
+            bottom = [(x * 0.93, y * 0.76) for x, y in outline]
+            panel(mesh, "barge submerged hull bottom", chart, bottom, -0.55)
+            stroke(mesh, "barge keel", chart, [(-4.8, 0, -0.65), (4.8, 0, -0.65)])
+            for x in (-4.1, -2.5, -0.9, 0.9, 2.5, 4.1):
+                stroke(
+                    mesh, "barge hull bottom seams", chart, [(x, -0.95, -0.58), (x, 0.95, -0.58)]
+                )
+            solid(
+                mesh,
+                "barge rudder",
+                chart,
+                [(-5.5, -0.18), (-4.9, -0.18), (-4.9, 0.18), (-5.5, 0.18)],
+                -1.15,
+                -0.56,
+            )
+            stroke(
+                mesh,
+                "barge propeller",
+                chart,
+                [
+                    (-4.7, 0.38 * math.cos(a), -0.9 + 0.38 * math.sin(a))
+                    for a in np.linspace(0, math.tau, 25)
+                ],
+            )
+            for primitive in mesh.primitives[first_primitive:]:
+                if not primitive.fill and hasattr(primitive, "surface_facing"):
+                    del primitive.surface_facing
+        register(
+            mesh,
+            "barge",
+            chart,
+            [(-6, -1.5), (6, 1.5)],
+            "annex" if chart.rigid_frame is not None else "water",
+        )
         mesh.landmarks["barge"] = chart.station
 
 
@@ -622,11 +738,11 @@ class RotondeHeadPools:
         register(mesh, "paired head basins", chart, [(-16.5, 5), (16.5, 25)], "annex")
 
 
-def add_quay_furniture(mesh, path, stations):
+def add_quay_furniture(mesh, path, stations, *, face=1):
     for station in stations:
         if path.quay_width_at(station) < 1.4:
             continue
-        chart = Chart(path, float(station))
+        chart = Chart(path, float(station), face=face)
         for side in (-1, 1):
             y = side * (path.water_width_at(station) / 2 + path.quay_width_at(station) * 0.64)
             circle(mesh, "mooring bollards", chart, 0, y, 0.38, z=0.85, opaque=True, n=12)

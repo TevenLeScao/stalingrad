@@ -1,0 +1,5 @@
+{
+  "source": "output/three_body/three_body_metro_a4.svg",
+  "snapshot_sha256": "3d9fb7a4e9b2915aacf3d9c5771c2984e2bf7dfe03abde4d52b0b97f15aff43a",
+  "note": "Independent proposal files only. The shared generator and refactored modules were not edited."
+}

@@ -6,6 +6,7 @@ from pathlib import Path
 
 from .canal_geometry import CanalRibbon
 from .canal_itinerary import InvalidCachedDepth, assemble_fixed_itinerary, prepare_fixed_itinerary
+from .canal_layers import spaced_reference
 from .canal_profile import CanalDetailOptions, CanalProfile
 from .iteration_cache import IterationCache, module_dependencies, source_fingerprint
 from .layout_cache import PlacementCache
@@ -36,8 +37,9 @@ def depth_key(root, metro_key, profile, details):
         {
             "canal_depth": None,
             "canal_profile": None,
+            "canal_layers": None,
             "canal_geometry": None,
-            "canal_layout": None,
+            "canal_layout": ("CanalLayout", "detail_layout"),
             "geometry": None,
             "ribbon_geometry": None,
             "canal_junctions": ("polygons", "Record", "records", "JunctionDepth"),
@@ -58,7 +60,27 @@ def depth_key(root, metro_key, profile, details):
             "lock_phases": details.lock_phases,
             "water_lean": details.water_lean,
             "lock_lean": details.lock_lean,
+            "boat_scale": None if details.boat_outside else details.boat_scale,
+            "boat_outside": details.boat_outside,
+            "boat_phase": None if details.boat_outside else details.boat_phase,
+            "boat_from_below": None if details.boat_outside else details.boat_from_below,
+            "head_pools": details.head_pools,
         },
+    )
+
+
+def scene_key(root, plan_key, details):
+    return source_fingerprint(
+        Path(root) / "stalingrad",
+        (
+            "canal_itinerary",
+            "canal_scene",
+            "canal_details",
+            "canal_checks",
+            "canal_layers",
+            "canal_layout",
+        ),
+        parameters={"depth_key": plan_key, "details": asdict(details)},
     )
 
 
@@ -70,12 +92,26 @@ def build_cached_itinerary(
     details=CanalDetailOptions(),
     options=MetroOptions(),
     refresh=False,
+    reuse_scene=True,
 ):
     root = Path(root)
     cache = cache or IterationCache(root / ".cache" / "canal_iteration")
     timings = {}
     started = time.perf_counter()
     metro_key = reference_key(root, options)
+    key = depth_key(root, metro_key, profile, details)
+    decorated_key = scene_key(root, key, details)
+    cached_scene = None if refresh or not reuse_scene else cache.load_scene(decorated_key)
+    if cached_scene is not None:
+        cached_scene.cache_directory = cache.directory
+        cached_scene.reports["iteration_report"] = {
+            "scene_cache_hit": True,
+            "metro_cache_hit": True,
+            "depth_cache_hit": True,
+            "ribbon_cache_hit": True,
+            "seconds": {"scene_lookup": time.perf_counter() - started},
+        }
+        return cached_scene
     reference = None if refresh else cache.load_reference(metro_key)
     metro_hit = reference is not None
     if reference is None:
@@ -83,7 +119,9 @@ def build_cached_itinerary(
         cache.save_reference(metro_key, reference)
     timings["reference"] = time.perf_counter() - started
     started = time.perf_counter()
-    key = depth_key(root, metro_key, profile, details)
+    reference = spaced_reference(reference, profile.depth_spacing)
+    timings["depth_spacing"] = time.perf_counter() - started
+    started = time.perf_counter()
     depth = None if refresh else cache.load_depth(key)
     try:
         plan = prepare_fixed_itinerary(
@@ -106,9 +144,12 @@ def build_cached_itinerary(
     if not ribbon_hit:
         cache.save_ribbon(key, ribbon)
     scene.reports["iteration_report"] = {
+        "scene_cache_hit": False,
         "metro_cache_hit": metro_hit,
         "depth_cache_hit": depth is not None,
         "ribbon_cache_hit": ribbon_hit,
         "seconds": timings,
     }
+    cache.save_scene(decorated_key, scene)
+    scene.cache_directory = cache.directory
     return scene

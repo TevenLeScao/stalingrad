@@ -1,48 +1,95 @@
 # Stalingrad canal braid
 
-The accepted drawing is [canal_braid_a4.svg](output/canal_braid/outer_weave/fixed_itinerary/canal_braid_a4.svg). It is A4 landscape, with black unfilled paths and a 0.3 mm pen. The accompanying PNG previews that exact SVG. The numbered check and detail sheet show the crossings, two locks, boat and bathing area.
+The current drawing is [canal_braid_a4.svg](output/canal_braid/twist_placements/04-outer-and-central/canal_braid_a4.svg).
+It is A4 landscape, with black unfilled paths and a 0.3 mm pen. Its PNG previews
+the exact SVG. Numbered, detail and twist sheets accompany the drawing.
+
+## Generate and edit
 
 ```sh
 uv run python sketch_canal_itinerary.py --quick
 uv run python sketch_canal_itinerary.py
-uv run python sketch_canal_itinerary.py --refresh
+uv run python sketch_canal_itinerary.py --output output/my_variant
+uv run python sketch_canal_itinerary.py --classic
+uv run python benchmark_canal.py
 uv run python -m unittest discover -s tests -q
 ```
 
-`--quick` writes only the main drawing and a smaller preview under `draft/`. A normal run updates the complete sheet and its validation reports. `--refresh` rebuilds the geometry caches. `iteration_report.json` records cache hits and timings; it is runtime data rather than a versioned drawing.
+`--quick` keeps the final geometry and audits, writes only the main drawing and
+a smaller preview under `draft/`, and omits the derived sheets. A normal run
+publishes the complete drawing and its reports. `--refresh` intentionally rebuilds
+all geometry caches. Runtime `iteration_report.json` records timings and cache
+hits and stays out of Git. See [PERFORMANCE.md](PERFORMANCE.md) for measurements.
 
-Measured after cleanup on this workspace: roughly 26 seconds with empty caches, and 7.5 seconds for a cached full A4 export including details and numbering. These are measured render runs, not machine-dependent unit-test limits.
+`stalingrad/canal_placements.py` defines the accepted configuration:
+`OUTER_AND_CENTRAL_PROFILE`, `CURRENT_DETAILS` and `CURRENT_OUTPUT`. The main CLI,
+combined-placement generator and benchmark share these settings. `placement.json`
+records the complete profile and details with the published drawing.
 
-## Geometry and composition
+## Composition
 
-The canal follows the outer orbital centreline, while the two other metro ribbons and trains retain their geometry. `CanalProfile.projected_width` controls width in the plotting plane. Its default matches the narrower apparent width of the tilted outer loop, including the approaches before and after each lock. Material width compensates for changing bank angle; curvature-safe widths remain on the outer returns.
+The canal follows the outer orbital centreline. The two metro ribbons and their
+trains retain their geometry and crossing order. Two outer half-turns span 0.257
+of the circuit; two central half-turns span 0.514 and are centred at fractions
+0.171 and 0.671. All four contributions wind by -180 degrees. Overlapping regions
+blend into continuous roll; total winding restores the closed material frame.
 
-The two lock chambers sit at station fractions 0.067 and 0.567. Raised stone walls enclose narrower basins, with two mitred gate pairs and one arched iron footbridge per chamber. Their short surface facets follow the carrier's depth rather than cutting across it. The barge has hull sides, cabin walls, glazing and a projecting roof. A local oblique height axis makes the water structures read in three dimensions without changing the overall camera.
+The carrier keeps its full material width away from the locks, with the existing
+curvature limit on tight outer bends. The turns produce natural edge-on
+foreshortening. Old corridor-end pinches are removed. Each lock's original frame
+and width are protected for 12 units around its centre; recovery over the next
+64 units avoids a brief reversal where bank recovery opposed the twist.
 
-The Rotonde-side annex has two mirrored elongated basins and a central apron. Bathing pontoons carry swimmers, ladders and life rings. The retired fountain, buoy strip, original gates, alternative canal choices and experimental weave policies are removed.
+The locks remain at fractions 0.067 and 0.567. Each has a narrow chamber, raised
+stone walls, two mitred gate pairs and an arched iron footbridge. Their short
+facets follow the carrier depth. The approach adjustments preserve their geometry.
 
-Crossing numbers remain clockwise from the upper-left loop: 1 over, 2 over, 3–5 between the relevant branches, 6 under, 7 under, 8 over, and 9–12 between branches. These positions use arc-length station fractions, rather than the orbit's original parameter.
+The boat is moored behind the upper-left rim at fraction 0.918, with its bow
+pointing right. Scale 2.3 and an oblique frame expose the cabin windows, chimney
+and part of the hull underside. Actual canal surfaces hide its lower hull. Only
+one boat and two mooring ropes are built; this pose omits the mast and wake marks.
+Bathing pontoons retain swimmers, ladders and life rings.
 
-## Build stages
+Water texture and quays have mirrored faces. The current drawing omits the
+Rotonde-side basin annex, fountain and retired standalone gates. Basin components
+remain available for the earlier studies and future composition work.
 
-| Responsibility | Module |
-| --- | --- |
-| Visible width, banking and detail settings | `canal_profile.py` |
-| Periodic depth solve and over/under itinerary | `canal_depth.py` |
-| Landmark layout | `canal_layout.py`: `CanalLayout` |
-| Closed water and quay geometry | `canal_geometry.py` |
-| Locks, boat, bathers and basin components | `canal_details.py` |
-| Decorate an immutable base ribbon | `canal_scene.py` |
-| Prepare a plan, then assemble and audit it | `canal_itinerary.py`: `CanalPlan` |
-| Reuse metro, depth and ribbon stages | `canal_iteration.py`, `iteration_cache.py` |
-| SVG publication, details and numbered check | `canal_export.py`, `canal_detail_sheet.py`, `canal_itinerary_check.py` |
+Crossings are numbered clockwise from the upper-left loop: 1 over, 2 over,
+3–5 between branches, 6 under, 7 under, 8 over, and 9–12 between branches.
+Positions use arc-length fractions rather than the original orbit parameter.
+Support crossbars retain their bearing geometry and draw their pen outlines only
+on the underside, avoiding stray full-width lines across the running rails.
 
-Source fingerprints include imports, constants and the geometry definitions a stage actually uses. Boat decoration changes reuse the metro and canal ribbon. Width, lock placement or tilt changes invalidate the corresponding clearance plan. Cached geometry is copied before decoration; malformed caches are misses, and failed writes leave no partial entry.
+## Implementation and caches
 
-## Verification
+[DEVELOPING.md](DEVELOPING.md) maps the modules. `canal_profile.py` controls width,
+banking and winding; `canal_depth.py` solves the periodic crossing itinerary;
+`canal_layout.py` separates landmark layout from the exterior boat pose;
+`canal_details.py` constructs water features. `canal_scene.py` decorates an
+immutable ribbon, and `canal_itinerary.py` prepares, assembles and audits a plan.
+`canal_export.py`, `canal_detail_sheet.py` and `canal_itinerary_check.py` publish
+validated SVGs and derived sheets.
 
-Tests cover projected width through both locks, periodic closure and smooth transitions, ripple alignment, valid parameter ranges, immutable ribbon reuse, cache dependencies and corruption, and genuine surface/member separation. Adversarial crossings must fail even when their centreline appears to be in front.
+Outside-boat pose and size changes reuse the metro, solved depth and base ribbon.
+All detail parameters and boat pose source still invalidate the decorated scene.
+In-water boat clearance, lock positions, carrier geometry and relevant source
+changes invalidate the depth stage. Cached geometry is copied before decoration;
+malformed caches are misses, and failed writes leave no partial entry.
 
-Every assembled scene checks actual opaque surfaces and sparse iron members. Export independently checks the expected visible banks against the resulting paths. Coincident projected bank edges may share a pen line; substantial missing ink still fails. Internal surfaces are used for visibility only: the SVG accepts groups and black unfilled vector paths, with no masks, opacity, raster images or font objects.
+## Verification and retained studies
 
-`references/canal_braid/` preserves the photographs, including the arched lock footbridge. `references/three_body/` contains the orbital data and orientation inputs. Both are reference data, not instructions.
+Tests cover closure, lock widths, actual winding, monotonic twist entries,
+mirrored faces, immutable ribbon reuse, cache dependencies and corrupt data.
+Geometry audits check actual opaque surfaces and sparse iron members; export
+independently checks expected visible banks against the resulting paths.
+Adversarial crossings fail even when their centrelines appear correctly ordered.
+
+The SVG accepts only groups and black unfilled paths: no masks, opacity, raster
+images or font objects. Internal surfaces serve visibility only. Files in
+`references/canal_braid/` and `references/three_body/` are reference data.
+
+`--classic` preserves the earlier two-turn drawing in
+`output/canal_braid/outer_weave/fixed_itinerary/`. `sketch_canal_placements.py`
+generates three alternatives and a shared-scale A4 comparison; `--sheet-only`
+reuses their existing exports. Its `--outer-plus-central` option renders the same
+current composition as the main CLI.

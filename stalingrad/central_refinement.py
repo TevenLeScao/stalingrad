@@ -2,17 +2,12 @@
 
 import json
 import math
-import xml.etree.ElementTree as ET
 
-import numpy as np
-from shapely import intersection, length, union_all
 from shapely.affinity import scale
 from shapely.geometry import LineString, Point
 
 from .orbit_paths import GUIDES
-from .projection import Page, Projection
 from .support_geometry import DEFAULT_SUPPORT_STYLE, support_axes
-from .svg import parse_polyline_path
 
 PROFILE = GUIDES.with_name("central_ink_refinement.json")
 
@@ -73,39 +68,3 @@ def refine_scene(railways, stations, camera, profile):
         "train_protected_radius_in_spatial_units": 22.0,
     }
     return kept, report
-
-
-def measure_svg_region(path, meshes, camera, radii):
-    """Measure actual exported ink in the central ellipse on the A4 page."""
-    root = ET.parse(path).getroot()
-    page = Page(
-        float(root.attrib["width"].removesuffix("mm")),
-        float(root.attrib["height"].removesuffix("mm")),
-    )
-    projection = Projection.fit(
-        [p for mesh in meshes for p in mesh.primitives], camera, page.drawing_rect
-    )
-    factor = projection.scale
-    lines = []
-    for group in root.iter():
-        if "data-structure" not in group.attrib:
-            continue
-        for node in group:
-            if not node.tag.endswith("path"):
-                continue
-            lines.append(
-                LineString(
-                    [projection.to_model(x, y) for x, y in parse_polyline_path(node.attrib["d"])]
-                )
-            )
-    region = exclusion_region(radii)
-    clipped = [
-        line for line in intersection(np.array(lines, dtype=object), region) if not line.is_empty
-    ]
-    footprint = union_all(
-        [line.buffer(float(root.attrib["stroke-width"]) / 2 / factor) for line in clipped]
-    )
-    return {
-        "central_ink_length_mm": float(length(np.array(clipped, dtype=object)).sum() * factor),
-        "central_ink_coverage": float(footprint.area / region.area),
-    }

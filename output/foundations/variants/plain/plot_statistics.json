@@ -1,0 +1,61 @@
+{
+  "paths": 1116,
+  "length_mm": 12559.0,
+  "min_fragment_mm": 0.55,
+  "pen_width_mm": 0.3,
+  "orbits": 3,
+  "metro_trains": 0,
+  "cars_per_train": 0,
+  "pillars": 0,
+  "side_arches": false,
+  "constant_rail_gauge": 1.8,
+  "reference_crossings": 49,
+  "minimum_centerline_depth_clearance": 10.0,
+  "orbit_source": "https://www.threebodyorbits.com/orbit/hristov2024nc_nc1_1_1_1",
+  "shared_orbit_time": 79.25869876639919,
+  "shared_orbit_phase": 0.42016601562499994,
+  "train_faces": [
+    1,
+    1,
+    -1
+  ],
+  "pillar_faces": [
+    -1,
+    -1,
+    1
+  ],
+  "optimized_orientation": true,
+  "optimized_pillars": false,
+  "central_refinement": true,
+  "flipped_track": 2,
+  "additional_roll_degrees": [
+    0.0,
+    180.0,
+    0.0
+  ],
+  "roll_controls": [
+    [
+      0.14169984664376203,
+      0.2399954670137064,
+      -0.9348814522490004,
+      -0.05993125519478211,
+      -0.3987958514352872
+    ],
+    [
+      -1.1841019172161933,
+      0.36396049222028576,
+      -0.5267103924434353,
+      -0.07796681658067418,
+      0.6549484591092777
+    ],
+    [
+      -0.21256754227024777,
+      -0.779133789226288,
+      -0.14415508847985373,
+      -0.41153652343260894,
+      -0.24250406965495083
+    ]
+  ],
+  "width_mm": 297,
+  "height_mm": 210
+}

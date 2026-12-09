@@ -92,11 +92,34 @@ class IterationCache:
     def save_reference(self, key, reference):
         self._save("reference", key, reference, binary=True)
 
+    def load_scene(self, key):
+        try:
+            with (self.directory / "scene" / (key + ".pkl")).open("rb") as stream:
+                scene = pickle.load(stream)
+            required = ("canal_geometry_report", "canal_crossing_report", "canal_member_report")
+            if not all(scene.reports[name]["checks_passed"] for name in required):
+                return None
+            return scene
+        except (
+            OSError,
+            EOFError,
+            pickle.UnpicklingError,
+            AttributeError,
+            ImportError,
+            KeyError,
+            TypeError,
+        ):
+            return None
+
+    def save_scene(self, key, scene):
+        self._save("scene", key, scene, binary=True)
+
     def load_ribbon(self, key):
         try:
             with (self.directory / "ribbon" / (key + ".pkl")).open("rb") as stream:
                 ribbon = pickle.load(stream)
-            if ribbon.features or len(ribbon.boundaries) != 6 or not ribbon.primitives:
+            expected = 10 if len(getattr(ribbon, "face_signs", (1,))) == 2 else 6
+            if ribbon.features or len(ribbon.boundaries) != expected or not ribbon.primitives:
                 return None
             return ribbon
         except (OSError, EOFError, pickle.UnpicklingError, AttributeError, ImportError):

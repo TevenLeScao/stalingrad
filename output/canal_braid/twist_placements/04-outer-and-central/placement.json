@@ -1,0 +1,73 @@
+{
+  "title": "Outer bends and double-length central turns",
+  "twist_spans": [
+    [
+      0.29,
+      0.5469999999999999
+    ],
+    [
+      0.414,
+      0.928
+    ],
+    [
+      0.79,
+      1.0470000000000002
+    ],
+    [
+      0.914,
+      1.428
+    ]
+  ],
+  "twist_degrees": -180,
+  "profile": {
+    "flat_spans": [
+      [
+        0.082,
+        0.286
+      ],
+      [
+        0.582,
+        0.787
+      ]
+    ],
+    "projected_width": null,
+    "outer_bank_degrees": 34.0,
+    "blend_length": 4.0,
+    "twist_spans": [
+      [
+        0.29,
+        0.5469999999999999
+      ],
+      [
+        0.414,
+        0.928
+      ],
+      [
+        0.79,
+        1.0470000000000002
+      ],
+      [
+        0.914,
+        1.428
+      ]
+    ],
+    "twist_degrees": -180,
+    "clearance_margin": 0.3,
+    "allow_overlap": true,
+    "depth_spacing": 4,
+    "flatten_at_locks_only": true
+  },
+  "details": {
+    "lock_phases": [
+      0.067,
+      0.567
+    ],
+    "water_lean": 0.25,
+    "lock_lean": 0.4,
+    "boat_scale": 2.3,
+    "boat_outside": true,
+    "boat_phase": 0.918,
+    "boat_from_below": true,
+    "head_pools": false
+  }
+}

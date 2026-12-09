@@ -170,6 +170,11 @@ def assemble_fixed_itinerary(reference, plan, *, details=CanalDetailOptions()):
         lock_stations=[phase * path.length for phase in details.lock_phases],
         water_lean=details.water_lean,
         lock_lean=details.lock_lean,
+        boat_scale=details.boat_scale,
+        boat_outside=details.boat_outside,
+        boat_phase=details.boat_phase,
+        boat_from_below=details.boat_from_below,
+        head_pools=details.head_pools,
         base=plan.ribbon,
     )
     separation = audit_separation(reference, canal)
@@ -187,10 +192,7 @@ def assemble_fixed_itinerary(reference, plan, *, details=CanalDetailOptions()):
         "canal_member_report": members,
         "canal_junction_report": report,
     }
+    if hasattr(reference, "depth_spacing_report"):
+        reports["depth_spacing_report"] = reference.depth_spacing_report
     meshes = [m for m in reference.tracks + reference.trains if m.railway_index != 2] + [canal]
     return CanalScene(reference, canal, meshes, view, reference.page, reference.options, reports, 3)
-
-
-def build_fixed_itinerary(reference, *, profile=CanalProfile(), details=CanalDetailOptions()):
-    plan = prepare_fixed_itinerary(reference, profile=profile, details=details)
-    return assemble_fixed_itinerary(reference, plan, details=details)

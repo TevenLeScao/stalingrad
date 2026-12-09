@@ -1,15 +1,24 @@
 """Publish a numbered check using the exact projection of the canal drawing."""
 
+import json
 import math
+import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from shapely import STRtree
 from shapely.geometry import LineString, box
 
-from .canal_detail_sheet import path_string
+from .canal_detail_sheet import make_detail_sheet, path_string
 from .canal_export import export_canal
 from .canal_itinerary import ITINERARY
+from .canal_output_cache import (
+    bundle_cache,
+    output_files,
+    output_key,
+    restore_bundle,
+    runtime_report,
+)
 from .metro_export import validate_plot
 from .preview import render_preview
 from .projection import Projection
@@ -33,7 +42,24 @@ LABEL_OFFSETS = (
 
 
 def export_fixed_itinerary(scene, output, *, preview_width=2200):
+    started = time.perf_counter()
+    cache = bundle_cache(scene)
+    key = output_key(scene, "full", {"preview": preview_width}) if cache else None
+    cached = cache.load(key) if cache else None
+    report = scene.reports.get("iteration_report", {})
+    if cached is not None:
+        restore_bundle(cached, output)
+        validate_plot(Path(output) / "canal_braid_a4.svg")
+        report["full_export_cache_hit"] = True
+        report["render_cache_hit"] = True
+        report["derived_seconds"] = {"restore": time.perf_counter() - started}
+        runtime_report(scene, output)
+        return Path(output) / "canal_braid_a4.svg", json.loads(
+            (Path(output) / "plot_statistics.json").read_text()
+        )
+    report["full_export_cache_hit"] = False
     source, stats = export_canal(scene, output, preview_width=preview_width)
+    main_finished = time.perf_counter()
     root = ET.parse(source).getroot()
     ink = STRtree(
         [
@@ -84,4 +110,51 @@ def export_fixed_itinerary(scene, output, *, preview_width=2200):
         render_preview(destination, preview_width)
     else:
         destination.with_suffix(".png").unlink(missing_ok=True)
+    numbering_finished = time.perf_counter()
+    spans = getattr(scene.canal.path.profile, "twist_spans", ())
+    if spans:
+        crops = []
+        path = scene.canal.path
+        for number, (start, end) in enumerate(spans, 1):
+            points = []
+            for index in range(129):
+                station = (start + (end - start) * index / 128) * path.length
+                frame = path.frame(station)
+                for side in (-1, 1):
+                    for height in (-path.style.quay_height, path.style.quay_height):
+                        point = frame.point(side * path.width_at(station) / 2, height)
+                        points.append(projection.to_page(*scene.view.camera.project(point)[:2]))
+            bounds = (
+                min(p[0] for p in points) - 3,
+                min(p[1] for p in points) - 3,
+                max(p[0] for p in points) + 3,
+                max(p[1] for p in points) + 3,
+            )
+            crops.append(
+                (
+                    f"{number} / {path.profile.twist_degrees:.0f} DEGREE TWIST - MATCHING FACES",
+                    bounds,
+                )
+            )
+        make_detail_sheet(
+            source,
+            Path(output) / "canal_twists_a4.svg",
+            preview_width=preview_width,
+            crops=crops,
+            heading=(
+                "STALINGRAD / TWO BROAD HALF TURNS"
+                if len(spans) == 2
+                else f"STALINGRAD / {len(spans)} MATCHED HALF TURNS"
+            ),
+        )
+    else:
+        for name in ("canal_twists_a4.svg", "canal_twists_a4.png"):
+            (Path(output) / name).unlink(missing_ok=True)
+    report["derived_seconds"] = {
+        "numbered_check_and_png": numbering_finished - main_finished,
+        "twist_sheet_and_png": time.perf_counter() - numbering_finished,
+    }
+    if cache:
+        cache.save(key, output_files(scene, output, derived=True))
+    runtime_report(scene, output)
     return source, stats

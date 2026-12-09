@@ -94,7 +94,7 @@ def add_support_pair(mesh, railway, station, metro_side, style=DEFAULT_SUPPORT_S
         foot = sum((p.center for p in column.primitives[:6]), Vec3(0, 0, 0)) * (1 / 6)
         mesh.pillar_records.append((station, foot))
         mesh.extend(column)
-    headers = Mesh(owner)
+    headers = Mesh(mesh.owner + " / pillar crossbar")
     headers.box(
         Vec3(0, 0, -style.header_depth / 2),
         Vec3(style.header_width, width, style.header_depth),
@@ -104,4 +104,20 @@ def add_support_pair(mesh, railway, station, metro_side, style=DEFAULT_SUPPORT_S
     )
     vertices = tuple({q for p in headers.primitives for q in p.points})
     mesh.header_records.append((station, vertices))
+    # Preserve the flush bearing geometry, but avoid drawing its top perimeter
+    # across the rails. Its bottom and corners belong to the underside view.
+    bottom = [
+        Vec3(x, y, -style.header_depth)
+        for x, y in (
+            (-style.header_width / 2, -width / 2),
+            (style.header_width / 2, -width / 2),
+            (style.header_width / 2, width / 2),
+            (-style.header_width / 2, width / 2),
+        )
+    ]
+    outline = headers.line([pose(point) for point in bottom + bottom[:1]])
+    outline.surface_facing = (frame.normal * -metro_side,) * len(outline.points)
+    for point in bottom:
+        corner = headers.line((pose(point), pose(Vec3(point.x, point.y, 0))))
+        corner.surface_facing = (frame.normal * -metro_side,) * 2
     mesh.extend(headers)

@@ -6,13 +6,16 @@ import unittest
 from shapely.geometry import LineString
 from test_canal import Circle
 
+from stalingrad.canal_checks import audit_canal
 from stalingrad.canal_details import Barge, Chart, LockChamber
 from stalingrad.canal_geometry import CanalMesh, CanalPath, CanalRibbon
 from stalingrad.canal_itinerary import ITINERARY, MiddleCanalPath
 from stalingrad.canal_layout import CanalLayout
 from stalingrad.canal_profile import CanalDetailOptions, CanalProfile
 from stalingrad.canal_scene import assemble_canal
-from stalingrad.geometry import Camera
+from stalingrad.geometry import Camera, Mesh, Vec3
+from stalingrad.metro_rendering import SparseMetroRenderer
+from stalingrad.plotter import HiddenLineSolver
 
 
 class CanalItineraryTests(unittest.TestCase):
@@ -158,6 +161,115 @@ class CanalItineraryTests(unittest.TestCase):
             for p in primitive.points
         ]
         self.assertGreater(max(heights) - min(heights), 3.5)
+
+    def test_large_exterior_boat_is_beyond_the_outer_quay_and_keeps_a_visible_roof(self):
+        path = MiddleCanalPath(Circle(radius=80), samples=128)
+        layout = CanalLayout(head=0, head_side=-1, head_scale=1, swim=120, anchor=300)
+        frame = layout.exterior_boat_frame(path, 1.6)
+        canal = path.frame(layout.anchor)
+        outward = Vec3(frame.across.x, 0, frame.across.z).unit()
+        extent = path.width_at(layout.anchor) / 2 * abs(canal.across.dot(outward))
+        extent += path.style.quay_height * abs(canal.normal.dot(outward))
+        chart = Chart(path, layout.anchor, rigid=True, scale=1.6, rigid_frame=frame)
+        for x, y in ((-6, -0.95), (-4.7, -1.5), (4.2, -1.5), (6, 0), (4.2, 1.5), (-4.7, 1.5)):
+            self.assertGreater((chart.point(x, y, 0.04) - canal.origin).dot(outward), extent)
+        self.assertGreater(frame.normal.y, 0.8)
+        self.assertAlmostEqual(frame.tangent.dot(frame.across), 0)
+
+    def _check_boat_from_below(self, phase):
+        path = MiddleCanalPath(
+            Circle(radius=80),
+            samples=128,
+            profile=CanalProfile(twist_spans=((0.1, 0.3), (0.6, 0.8)), twist_degrees=180),
+        )
+        layout = CanalLayout(head=0, head_side=-1, head_scale=1, swim=120, anchor=300)
+        mesh = assemble_canal(
+            path,
+            layout,
+            boat_scale=1.6,
+            boat_phase=phase,
+            boat_from_below=True,
+            head_pools=False,
+        )
+        boats = [feature for feature in mesh.features if feature.kind == "barge"]
+        self.assertEqual(len(boats), 1)
+        self.assertEqual(boats[0].zone, "water")
+        self.assertAlmostEqual(boats[0].station, path.length * phase)
+        self.assertLess(path.frame(boats[0].station).normal.y * boats[0].face, 0)
+        self.assertFalse(any(feature.kind == "paired head basins" for feature in mesh.features))
+        self.assertTrue(all("barge quay mooring lines" not in p.owner for p in mesh.primitives))
+        camera = Camera(90, 0)
+        self.assertEqual(audit_canal(mesh, camera)["features"]["barge"], 1)
+        renderer = SparseMetroRenderer(Mesh("ground"), [mesh], pen_width=0.3)
+        solver = HiddenLineSolver(renderer._surfaces(mesh.primitives, camera))
+        keel = next(p for p in mesh.primitives if p.owner.endswith("barge keel"))
+        strokes = renderer._strokes([keel], camera)
+        visible = [
+            LineString(part)
+            for _, points in strokes
+            for a, b in zip(points, points[1:])
+            for part in solver.segment(a, b)
+        ]
+        self.assertGreater(sum(part.length for part in visible), 14)
+
+    def test_boat_on_inverted_canal_shows_its_hull_without_a_mirrored_boat_or_annex(self):
+        self._check_boat_from_below(0.4)
+
+    def test_boat_at_upright_outer_bend_still_shows_its_hull_from_below(self):
+        self._check_boat_from_below(0.9)
+
+    def test_large_boat_at_outer_rim_shows_cabin_and_underside_at_the_requested_station(self):
+        path = MiddleCanalPath(
+            Circle(radius=80),
+            samples=128,
+            profile=CanalProfile(twist_spans=((0.1, 0.3), (0.6, 0.8)), twist_degrees=180),
+        )
+        layout = CanalLayout(head=0, head_side=-1, head_scale=1, swim=120, anchor=300)
+        station = 0.918 * path.length
+        frame = layout.exterior_boat_frame(path, 2.3, station=station, from_below=True)
+        bend = path.frame(station)
+        self.assertAlmostEqual((frame.origin - bend.origin).dot(bend.tangent), 0)
+        outward = Vec3(bend.origin.x, 0, bend.origin.z).unit()
+        self.assertGreater((frame.origin - bend.origin).dot(outward), 0)
+        self.assertLess(frame.origin.y, bend.origin.y)
+        self.assertAlmostEqual(frame.tangent.cross(frame.across).dot(frame.normal), 1)
+        mesh = assemble_canal(
+            path,
+            layout,
+            boat_scale=2.3,
+            boat_phase=0.918,
+            boat_outside=True,
+            boat_from_below=True,
+            head_pools=False,
+        )
+        boats = [feature for feature in mesh.features if feature.kind == "barge"]
+        self.assertEqual(len(boats), 1)
+        self.assertAlmostEqual(boats[0].station, station)
+        self.assertEqual(sum("barge quay mooring lines" in p.owner for p in mesh.primitives), 2)
+        self.assertFalse(
+            any("barge mast" in p.owner or "exterior wakes" in p.owner for p in mesh.primitives)
+        )
+        camera = Camera(90, 0)
+        renderer = SparseMetroRenderer(Mesh("ground"), [mesh], pen_width=0.3)
+        solver = HiddenLineSolver(renderer._surfaces(mesh.primitives, camera))
+
+        def visible_length(primitive, visibility=solver):
+            return sum(
+                LineString(part).length
+                for _, points in renderer._strokes([primitive], camera)
+                for a, b in zip(points, points[1:])
+                for part in visibility.segment(a, b)
+            )
+
+        windows = [p for p in mesh.primitives if "barge cabin side glazing" in p.owner]
+        self.assertTrue(any(visible_length(p) > 5 for p in windows))
+        keel = next(p for p in mesh.primitives if p.owner.endswith("barge keel"))
+        without_canal = HiddenLineSolver(
+            renderer._surfaces(
+                [p for p in mesh.primitives if not getattr(p, "canal_shell", False)], camera
+            )
+        )
+        self.assertGreater(visible_length(keel, without_canal) - visible_length(keel), 0.5)
 
     def test_lock_arch_does_not_collapse_in_the_plan_view(self):
         path = MiddleCanalPath(Circle(radius=80), samples=512)
