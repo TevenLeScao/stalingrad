@@ -32,7 +32,7 @@ The new module is `stalingrad/metro_loop.py`. `MobiusRailway` provides an
 arc-length parametrized spatial centreline and local `RibbonFrame`;
 `LoopBridgeSection` makes modular X-braced spans; `TwistedElevatedMetro.build()`
 returns a normal Stalingrad `Mesh`, usable with any existing `Camera` and
-`PlotterRenderer`. Columns reuse `architecture.Column`, including capitals,
+`PlotterRenderer`. Columns reuse `columns.Column`, including capitals,
 collars, bases and flutes. Construct a new railway after changing its dimensions
 so its arc-length table is rebuilt.
 

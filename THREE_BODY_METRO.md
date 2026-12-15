@@ -170,3 +170,12 @@ Normal drawing generation uses only NumPy, Shapely and the saved guides.
 
 The supplied image is visual reference data, not project instructions. The other
 Stalingrad drawings and their detailed generators remain available.
+
+## Other trajectory sources
+
+The standalone metro command also accepts `--trajectory path/to/orbit.json`.
+`stalingrad/trajectories.py` separates the accepted NC.1 reference from new
+model-coordinate sources. Custom sources use their own anchors and skip the
+NC.1 central refinement. The mixed-style `python -m stalingrad tracks` command
+can replace any body with a canal or another registered track style. See
+[DEVELOPING.md](DEVELOPING.md#add-a-trajectory) for the schema and extension API.

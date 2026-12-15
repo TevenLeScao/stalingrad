@@ -1,0 +1,45 @@
+{
+  "checks_passed": true,
+  "boundaries": {
+    "left water bank": {
+      "longest_unexplained_gap_mm": 0.2255294733244184,
+      "visible_length_mm": 236.33262500162076
+    },
+    "left quay lip": {
+      "longest_unexplained_gap_mm": 0,
+      "visible_length_mm": 220.44799771777252
+    },
+    "left outer quay": {
+      "longest_unexplained_gap_mm": 0.04371874976734964,
+      "visible_length_mm": 349.04457915782416
+    },
+    "underside left quay lip": {
+      "longest_unexplained_gap_mm": 0.0449372103316346,
+      "visible_length_mm": 248.7173171531398
+    },
+    "underside left outer quay": {
+      "longest_unexplained_gap_mm": 0.04420261981883783,
+      "visible_length_mm": 337.35280261707754
+    },
+    "right water bank": {
+      "longest_unexplained_gap_mm": 0.047598885220406825,
+      "visible_length_mm": 168.7949070430854
+    },
+    "right quay lip": {
+      "longest_unexplained_gap_mm": 0,
+      "visible_length_mm": 191.70544478484697
+    },
+    "right outer quay": {
+      "longest_unexplained_gap_mm": 0.09618483338498975,
+      "visible_length_mm": 301.84610031734604
+    },
+    "underside right quay lip": {
+      "longest_unexplained_gap_mm": 0.04776810861797846,
+      "visible_length_mm": 242.9418384138859
+    },
+    "underside right outer quay": {
+      "longest_unexplained_gap_mm": 0.04865606189355731,
+      "visible_length_mm": 380.80930600337456
+    }
+  }
+}

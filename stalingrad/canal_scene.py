@@ -8,9 +8,9 @@ import numpy as np
 from .canal_details import (
     Barge,
     BathingPools,
+    CanalHeadPools,
     Chart,
     LockChamber,
-    RotondeHeadPools,
     add_quay_furniture,
 )
 from .canal_geometry import CanalRibbon
@@ -34,6 +34,7 @@ def assemble_canal(
     layout,
     *,
     lock_stations=(),
+    level_lock_stations=(),
     water_lean=0.25,
     lock_lean=0.4,
     boat_scale=1.0,
@@ -59,13 +60,23 @@ def assemble_canal(
         shift = side * (path.width_at(head) / 2 + 0.25 - 5.1 * scale)
         for face in getattr(path, "face_signs", (1,)):
             if head_pools:
-                RotondeHeadPools().build(
+                CanalHeadPools().build(
                     canal,
                     Chart(path, head, side=side, rigid=True, scale=scale, shift=shift, face=face),
                 )
             BathingPools().build(canal, Chart(path, swim, height_lean=water_lean, face=face))
             for station in lock_stations:
-                LockChamber().build(canal, Chart(path, station, height_lean=lock_lean, face=face))
+                LockChamber().build(
+                    canal,
+                    Chart(
+                        path,
+                        station,
+                        height_lean=lock_lean,
+                        face=face,
+                        centered_height=True,
+                        level_height=station in level_lock_stations,
+                    ),
+                )
             if not boat_from_below or face == 1:
                 boat_frame = (
                     layout.exterior_boat_frame(

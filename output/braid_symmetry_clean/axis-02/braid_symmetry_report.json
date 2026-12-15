@@ -1,0 +1,276 @@
+{
+  "self_crossing_pairs": [
+    {
+      "track": 0,
+      "first_parameter": 0.061955431663085224,
+      "opposite_parameter": 0.5101180367765406,
+      "swapped_branches": true,
+      "fixed_center_exception": false
+    },
+    {
+      "track": 0,
+      "first_parameter": 0.09742565169680034,
+      "opposite_parameter": 0.6285112590519959,
+      "swapped_branches": false,
+      "fixed_center_exception": false
+    },
+    {
+      "track": 0,
+      "first_parameter": 0.179089895707345,
+      "opposite_parameter": 0.5466952035889151,
+      "swapped_branches": false,
+      "fixed_center_exception": false
+    },
+    {
+      "track": 0,
+      "first_parameter": 0.32233895358471804,
+      "opposite_parameter": 0.40351098583733525,
+      "swapped_branches": false,
+      "fixed_center_exception": false
+    },
+    {
+      "track": 0,
+      "first_parameter": 0.3628939611335068,
+      "opposite_parameter": 0.3628939611335068,
+      "swapped_branches": false,
+      "fixed_center_exception": true
+    },
+    {
+      "track": 1,
+      "first_parameter": 0.15454787521664373,
+      "opposite_parameter": 0.3181042940416553,
+      "swapped_branches": true,
+      "fixed_center_exception": false
+    },
+    {
+      "track": 1,
+      "first_parameter": 0.19681161434462438,
+      "opposite_parameter": 0.6968384173920329,
+      "swapped_branches": false,
+      "fixed_center_exception": false
+    }
+  ],
+  "key": "axis-02",
+  "rule": "axis",
+  "crossing_pairs": [
+    [
+      0,
+      11
+    ],
+    [
+      1,
+      10
+    ],
+    [
+      2,
+      9
+    ],
+    [
+      3,
+      8
+    ],
+    [
+      4,
+      7
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      12,
+      15
+    ],
+    [
+      13,
+      14
+    ]
+  ],
+  "crossings": [
+    {
+      "index": 0,
+      "a_parameter": 0.06289990257980947,
+      "b_parameter": 0.10973159320056686,
+      "position": [
+        -24.414383979161165,
+        20.08202683211306
+      ],
+      "a_over_b": false,
+      "clearance": 56.00000000000001
+    },
+    {
+      "index": 1,
+      "a_parameter": 0.2111040148871865,
+      "b_parameter": 0.10267960208204009,
+      "position": [
+        -27.688123850414833,
+        21.089447267012986
+      ],
+      "a_over_b": true,
+      "clearance": 55.999999999999986
+    },
+    {
+      "index": 2,
+      "a_parameter": 0.24231379689909152,
+      "b_parameter": 0.8450207783835859,
+      "position": [
+        -4.227665279717598,
+        23.131717411234966
+      ],
+      "a_over_b": false,
+      "clearance": 67.84114915706357
+    },
+    {
+      "index": 3,
+      "a_parameter": 0.3264870329749543,
+      "b_parameter": 0.24855710738547732,
+      "position": [
+        24.656928635122178,
+        10.677966990499318
+      ],
+      "a_over_b": true,
+      "clearance": 55.999999999999986
+    },
+    {
+      "index": 4,
+      "a_parameter": 0.341898391180495,
+      "b_parameter": 0.27680192878950405,
+      "position": [
+        14.16963964822212,
+        6.61854900802623
+      ],
+      "a_over_b": false,
+      "clearance": 55.99999252936712
+    },
+    {
+      "index": 5,
+      "a_parameter": 0.3576178136528369,
+      "b_parameter": 0.18126059159716812,
+      "position": [
+        3.397908271573556,
+        2.35913309742142
+      ],
+      "a_over_b": true,
+      "clearance": 55.99999993795848
+    },
+    {
+      "index": 6,
+      "a_parameter": 0.36813623007530694,
+      "b_parameter": 0.6813171379911719,
+      "position": [
+        -3.243027853539229,
+        -2.2765070725688816
+      ],
+      "a_over_b": true,
+      "clearance": 95.56625858784611
+    },
+    {
+      "index": 7,
+      "a_parameter": 0.38388007124555773,
+      "b_parameter": 0.776761631017605,
+      "position": [
+        -14.01982179808715,
+        -6.513862910493572
+      ],
+      "a_over_b": false,
+      "clearance": 55.999999999999986
+    },
+    {
+      "index": 8,
+      "a_parameter": 0.3993726202881273,
+      "b_parameter": 0.7487686395504534,
+      "position": [
+        -24.490677497028877,
+        -10.560869927756176
+      ],
+      "a_over_b": true,
+      "clearance": 55.99999575418609
+    },
+    {
+      "index": 9,
+      "a_parameter": 0.4834465947766875,
+      "b_parameter": 0.34509814323638965,
+      "position": [
+        4.3378210239063035,
+        -23.04338141510798
+      ],
+      "a_over_b": false,
+      "clearance": 57.488822049022204
+    },
+    {
+      "index": 10,
+      "a_parameter": 0.5147731456467725,
+      "b_parameter": 0.6026142421597797,
+      "position": [
+        27.89109826645831,
+        -20.955555113174704
+      ],
+      "a_over_b": true,
+      "clearance": 56.0
+    },
+    {
+      "index": 11,
+      "a_parameter": 0.6630472985148881,
+      "b_parameter": 0.6096942999139535,
+      "position": [
+        24.60049666535781,
+        -19.953449399127386
+      ],
+      "a_over_b": false,
+      "clearance": 55.99999898480301
+    },
+    {
+      "index": 12,
+      "a_parameter": 0.7273150033382688,
+      "b_parameter": 0.5356678956182747,
+      "position": [
+        45.91757799840764,
+        -43.164577103927215
+      ],
+      "a_over_b": true,
+      "clearance": 55.999999999999986
+    },
+    {
+      "index": 13,
+      "a_parameter": 0.8579016087062399,
+      "b_parameter": 0.1782458756181744,
+      "position": [
+        2.299932757445299,
+        3.3191774417803686
+      ],
+      "a_over_b": false,
+      "clearance": 111.47918452910034
+    },
+    {
+      "index": 14,
+      "a_parameter": 0.868166336691353,
+      "b_parameter": 0.6782900554011465,
+      "position": [
+        -2.1404717359610004,
+        -3.2366797849931346
+      ],
+      "a_over_b": false,
+      "clearance": 56.0
+    },
+    {
+      "index": 15,
+      "a_parameter": 0.9985946383121952,
+      "b_parameter": 0.035703193632918066,
+      "position": [
+        -45.77283675243232,
+        43.26814277973794
+      ],
+      "a_over_b": true,
+      "clearance": 56.0
+    }
+  ],
+  "a_over": 8,
+  "a_under": 8,
+  "changes_from_original": 6,
+  "consecutive_same_orders": 2,
+  "scope": "A/B crossing order; fixed canal itinerary; self crossings follow the same rule, with the fixed central self crossing retained",
+  "b_bank_match_parameters": [
+    0.585,
+    0.725
+  ]
+}

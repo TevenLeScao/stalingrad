@@ -6,21 +6,23 @@ import json
 import time
 from pathlib import Path
 
+from stalingrad.braid_design import (
+    CLASSIC_DESIGN,
+    ORIGINAL_DESIGN,
+    build_design,
+    write_design_settings,
+)
 from stalingrad.canal_export import export_canal
-from stalingrad.canal_iteration import build_cached_itinerary
 from stalingrad.canal_itinerary_check import export_fixed_itinerary
 from stalingrad.canal_placements import (
-    CURRENT_DETAILS,
     CURRENT_OUTPUT,
-    OUTER_AND_CENTRAL_PROFILE,
     write_current_settings,
 )
-from stalingrad.canal_profile import TWISTED_PROFILE, CanalDetailOptions
 
 ROOT = Path(__file__).resolve().parent
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--output",
@@ -30,7 +32,7 @@ def main():
     parser.add_argument("--quick", action="store_true", help="Main drawing only, 1100 px preview")
     parser.add_argument("--refresh", action="store_true", help="Rebuild metro and canal caches")
     parser.add_argument("--classic", action="store_true", help="Render the earlier two-turn study")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     default_output = (
         Path("output/canal_braid/outer_weave/fixed_itinerary") if args.classic else CURRENT_OUTPUT
     )
@@ -38,18 +40,17 @@ def main():
     if args.quick and args.output is None:
         output /= "draft"
     started = time.perf_counter()
-    scene = build_cached_itinerary(
-        ROOT,
-        profile=TWISTED_PROFILE if args.classic else OUTER_AND_CENTRAL_PROFILE,
-        details=CanalDetailOptions() if args.classic else CURRENT_DETAILS,
-        refresh=args.refresh,
-    )
+    design = CLASSIC_DESIGN if args.classic else ORIGINAL_DESIGN
+    scene = build_design(ROOT, design, refresh=args.refresh)
     rendered = time.perf_counter()
     preview = None if args.no_preview else (1100 if args.quick else 2200)
     if args.quick:
-        path, stats = export_canal(scene, output, preview_width=preview, detail_sheet=False)
+        path, stats = export_canal(
+            scene, output, preview_width=preview, detail_sheet=False, ink=design.ink
+        )
     else:
-        path, stats = export_fixed_itinerary(scene, output, preview_width=preview)
+        path, stats = export_fixed_itinerary(scene, output, preview_width=preview, ink=design.ink)
+    write_design_settings(design, output)
     if not args.classic:
         write_current_settings(output)
     report = scene.reports["iteration_report"]

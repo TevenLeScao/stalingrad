@@ -13,7 +13,7 @@ from bisect import bisect_right
 from dataclasses import dataclass, field
 
 from . import palette as P
-from .architecture import Column
+from .columns import Column
 from .geometry import Mesh, Vec3
 from .ribbon_geometry import RibbonFrame, transform_mesh
 

@@ -12,11 +12,14 @@ from stalingrad.metro_scene import MetroOptions, build_scene
 ROOT = Path(__file__).parent
 
 
-def main():
+def main(argv=None):
     defaults = MetroOptions()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--output", type=Path, help="Destination folder; draft renders use their own folder"
+    )
+    parser.add_argument(
+        "--trajectory", default="nc1", help="Registered source or sampled JSON file"
     )
     parser.add_argument("--pen-width", type=float, default=defaults.pen_width)
     parser.add_argument("--width", type=float, default=defaults.width)
@@ -35,7 +38,7 @@ def main():
         "--draft", action="store_true", help="Use coarser visibility geometry and a smaller preview"
     )
     parser.add_argument("--verbose", action="store_true", help="Print all plot statistics")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     try:
         options = MetroOptions(
             width=args.width,
@@ -53,7 +56,10 @@ def main():
         parser.error(str(error))
     output = args.output or ROOT / "output" / "three_body" / ("draft" if args.draft else "")
     cache = None if args.no_layout_cache else PlacementCache(ROOT / ".cache" / "placements")
-    scene = build_scene(options, cache=cache)
+    try:
+        scene = build_scene(options, cache=cache, trajectory=args.trajectory)
+    except (ValueError, KeyError, TypeError, OSError) as error:
+        parser.error(str(error))
     preview_width = None if args.no_preview else (1400 if args.draft else 2200)
     path, statistics = export_scene(scene, output, preview_width=preview_width)
     print(path.resolve())

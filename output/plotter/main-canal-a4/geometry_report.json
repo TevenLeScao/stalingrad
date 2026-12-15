@@ -1,0 +1,67 @@
+{
+  "source": {
+    "file": "/Users/teven/art/Stalingrad/output/canal_braid/twist_placements/04-outer-and-central/canal_braid_a4.svg",
+    "paths": 2669,
+    "segments": 10176,
+    "drawn_mm": 17862.30059030527,
+    "pen_up_mm": 40807.55696247497
+  },
+  "exact": {
+    "file": "/Users/teven/art/Stalingrad/output/plotter/main-canal-a4/canal_braid_a4_exact_plot.svg",
+    "paths": 1821,
+    "segments": 10176,
+    "drawn_mm": 17862.30059030527,
+    "pen_up_mm": 2677.7975607342696,
+    "added_ink_mm": 0.0,
+    "exact_segments_preserved": true,
+    "join_tolerance_mm": 1e-07,
+    "optimization_seconds": 2.1484890839783475
+  },
+  "patch": {
+    "file": "canal_center_test_70x50mm.svg",
+    "source_paths": 720,
+    "plot_paths": 500,
+    "drawn_mm": 4015.043,
+    "source_pen_up_mm": 10085.1,
+    "plot_pen_up_mm": 640.8,
+    "join_tolerance_mm": 1e-07,
+    "joined_endpoint_gaps": 0
+  },
+  "join-0.01mm": {
+    "file": "/Users/teven/art/Stalingrad/output/plotter/main-canal-a4/canal_braid_a4_join-0.01mm_plot.svg",
+    "paths": 1802,
+    "segments": 10196,
+    "drawn_mm": 17862.417660209267,
+    "pen_up_mm": 2656.6043887805936,
+    "added_ink_mm": 0.11706990399761708,
+    "exact_segments_preserved": false,
+    "join_tolerance_mm": 0.01,
+    "optimization_seconds": 1.8388791250181384
+  },
+  "join-0.05mm": {
+    "file": "/Users/teven/art/Stalingrad/output/plotter/main-canal-a4/canal_braid_a4_join-0.05mm_plot.svg",
+    "paths": 1723,
+    "segments": 10277,
+    "drawn_mm": 17865.110487214108,
+    "pen_up_mm": 2655.3892674758004,
+    "added_ink_mm": 2.8098969088387094,
+    "exact_segments_preserved": false,
+    "join_tolerance_mm": 0.05,
+    "optimization_seconds": 1.2788375000236556
+  },
+  "a4_patch": {
+    "file": "/Users/teven/art/Stalingrad/output/plotter/main-canal-a4/canal_center_test_on_a4.svg",
+    "crop_rectangle_mm": [
+      115,
+      75,
+      70,
+      50
+    ],
+    "paths": 500,
+    "drawn_mm": 4015.0430894496308,
+    "pen_up_mm": 918.6626420396653,
+    "page_width_mm": 297,
+    "page_height_mm": 210,
+    "scale": 1
+  }
+}

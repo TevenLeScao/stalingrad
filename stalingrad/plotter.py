@@ -129,20 +129,7 @@ class PlotterRenderer(SvgRenderer):
         self.stats = {}
 
     def _selected(self, view: View) -> list[Primitive]:
-        if not view.cutaway_context:
-            return self.primitives
-        selected = []
-        for mesh in self.meshes:
-            if mesh.owner == "ParisBlock":
-                center = Vec3(
-                    sum(p.center.x for p in mesh.primitives) / len(mesh.primitives),
-                    sum(p.center.y for p in mesh.primitives) / len(mesh.primitives),
-                    0,
-                )
-                if view.camera.project(center)[2] > 0:
-                    continue
-            selected.extend(mesh.primitives)
-        return selected
+        return self.primitives
 
     def _project(self, p: Vec3, camera: Camera, reflection: bool):
         if reflection:
@@ -167,10 +154,6 @@ class PlotterRenderer(SvgRenderer):
             if plane is None:
                 continue
             poly = Polygon([(x, y) for x, y, _ in points])
-            if p.owner == "SiteBase" and self.water:
-                # The site floor has a real opening for the lower water plane.
-                hole = [camera.project(Vec3(q.x, q.y, p.points[0].z))[:2] for q in self.water]
-                poly = poly.difference(Polygon(hole))
             if not poly.is_valid:
                 poly = poly.buffer(0)
             if not poly.is_empty and poly.area > 1e-9:
@@ -184,8 +167,6 @@ class PlotterRenderer(SvgRenderer):
         axes = set()
         for p in primitives:
             front = self._front(p, camera, reflection)
-            if p.owner == "SiteBase":
-                continue
             if p.plot_axis and p.plot_width * scale < self.pen_width * 1.9:
                 key = (p.owner, p.plot_axis)
                 if key not in axes:
@@ -222,9 +203,11 @@ class PlotterRenderer(SvgRenderer):
             # Explicit outlined solids retain their engineering edges.
             draw = draw or any(m[0].stroke for m in fronts)
             if not draw:
-                threshold = (
-                    math.cos(math.radians(20)) if p.owner in ("PlaneTree", "Poplar") else crease
-                )
+                if p.owner.endswith("/ simple iron columns"):
+                    # Depth spacing can stretch round shafts into false creases.
+                    threshold = math.cos(math.radians(80))
+                else:
+                    threshold = crease
                 normals = [m[0].normal for m in fronts if m[0].normal]
                 draw = any(
                     n.dot(other) < threshold
@@ -256,6 +239,17 @@ class PlotterRenderer(SvgRenderer):
         clip = box(x, y, x + w, y + h)
         surfaces = self._surfaces(primitives, camera)
         solver = HiddenLineSolver(surfaces)
+        bridge_visibility = getattr(self, "bridge_visibility", None)
+        external_solver = (
+            HiddenLineSolver(
+                self._surfaces(
+                    [p for p in primitives if id(p) not in bridge_visibility.junction_surface_ids],
+                    camera,
+                )
+            )
+            if bridge_visibility
+            else solver
+        )
         collected = defaultdict(list)
 
         def add(owner, path, reflected=False):
@@ -270,11 +264,16 @@ class PlotterRenderer(SvgRenderer):
         print(f"  {view.title}: removing hidden lines...", flush=True)
         for owner, path in self._strokes(primitives, camera, scale=scale):
             for a, b in zip(path, path[1:]):
-                for segment in solver.segment(a, b):
+                visibility_solver = (
+                    external_solver
+                    if bridge_visibility and bridge_visibility.assembly_name(owner)
+                    else solver
+                )
+                for segment in visibility_solver.segment(a, b):
                     add(owner, segment)
         if self.water:
             water = Polygon([camera.project(p)[:2] for p in self.water])
-            # Reflections also respect the real quays, stairs and foreground trees.
+            # Reflections also respect the real quays and track geometry.
             reflective_surfaces = self._surfaces(self.reflections, camera, True)
             # The water itself must not hide its virtual reflected image.
             above = [s for s in self._surfaces(world, camera)]

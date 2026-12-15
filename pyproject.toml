@@ -1,7 +1,7 @@
 [project]
 name = "stalingrad"
 version = "0.1.0"
-description = "Procedural vector studies of the Rotonde, canal and elevated Paris metro"
+description = "Extensible three-body trajectories, canals and elevated metro tracks for pen plotting"
 requires-python = ">=3.11"
 dependencies = [
     "numpy>=2,<3",

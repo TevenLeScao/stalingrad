@@ -4,6 +4,7 @@ import hashlib
 import json
 import tempfile
 import zipfile
+from dataclasses import asdict
 from pathlib import Path
 
 from .iteration_cache import source_fingerprint
@@ -19,7 +20,14 @@ def output_key(scene, kind, parameters):
             "canal_detail_sheet",
             "canal_checks",
             "metro_rendering",
+            "metro_ribbon",
+            "metro_occlusion",
+            "bridge_layers",
+            "bridge_outline",
+            "knot_junction",
+            "render_rules",
             "plotter",
+            "plot_order",
             "projection",
             "geometry",
             "svg",
@@ -47,9 +55,14 @@ def output_key(scene, kind, parameters):
             tuple(vector(p) for p in (primitive.plot_axis or ())),
             primitive.plot_width,
             tuple(vector(p) for p in getattr(primitive, "surface_facing", ())),
+            tuple(vector(p) for p in getattr(primitive, "side_facing", ())),
+            getattr(primitive, "deck_bound_role", None),
+            tuple(getattr(primitive, "metro_stations", ())),
             tuple(primitive_data(p) for p in primitive.details),
         )
 
+    junction = getattr(getattr(scene, "reference", None), "junction_spec", None)
+    junction = asdict(junction) if junction is not None else None
     geometry = tuple(tuple(primitive_data(p) for p in mesh.primitives) for mesh in scene.meshes)
     view = (
         scene.view.title,
@@ -68,6 +81,7 @@ def output_key(scene, kind, parameters):
                 scene.page.height,
                 scene.options.pen_width,
                 scene.canal.landmarks,
+                junction,
             ),
             separators=(",", ":"),
             sort_keys=True,
@@ -135,10 +149,12 @@ def restore_bundle(files, output):
 def output_files(scene, output, *, derived=False):
     names = {
         "canal_braid_a4.svg",
+        "canal_braid_a4_plot.svg",
         "canal_braid_a4.png",
         "canal_details_a4.svg",
         "canal_details_a4.png",
         "plot_statistics.json",
+        "plot_order_report.json",
         "canal_visible_bank_report.json",
     }
     names.update(name + ".json" for name in scene.reports if name != "iteration_report")
@@ -147,6 +163,8 @@ def output_files(scene, output, *, derived=False):
             {
                 "clockwise_itinerary_check.svg",
                 "clockwise_itinerary_check.png",
+                "crossing_pairs_a4.svg",
+                "crossing_pairs_a4.png",
                 "canal_twists_a4.svg",
                 "canal_twists_a4.png",
             }

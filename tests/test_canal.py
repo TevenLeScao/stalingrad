@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 from stalingrad.canal_checks import CanalViolation, audit_canal, audit_visible_banks
-from stalingrad.canal_details import CanalFeature, Chart, RotondeHeadPools
+from stalingrad.canal_details import CanalFeature, CanalHeadPools, Chart
 from stalingrad.canal_geometry import CanalPath, CanalRibbon, CanalStyle
 from stalingrad.geometry import Camera, Mesh, Vec3
 from stalingrad.metro_rendering import SparseMetroRenderer
@@ -92,10 +92,10 @@ class CanalTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "edge-on"):
             CanalStyle(banking_degrees=70)
 
-    def test_rotonde_head_has_two_mirrored_side_basins(self):
+    def test_canal_head_has_two_mirrored_side_basins(self):
         mesh = self.make(30)
-        RotondeHeadPools().build(mesh, Chart(mesh.path, 0, rigid=True))
-        self.assertEqual(audit_canal(mesh, Camera(90, 0))["Rotonde_side_basins"], 2)
+        CanalHeadPools().build(mesh, Chart(mesh.path, 0, rigid=True))
+        self.assertEqual(audit_canal(mesh, Camera(90, 0))["canal_head_basins"], 2)
         mesh.head_basins.pop()
         with self.assertRaisesRegex(CanalViolation, "both side basins"):
             audit_canal(mesh, Camera(90, 0))

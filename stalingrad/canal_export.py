@@ -3,8 +3,10 @@
 import json
 import tempfile
 import time
+from dataclasses import asdict
 from pathlib import Path
 
+from .bridge_layers import WholeBridgeVisibility, audit_whole_bridge_layers
 from .canal_checks import audit_visible_banks
 from .canal_detail_sheet import make_detail_sheet
 from .canal_output_cache import (
@@ -17,17 +19,41 @@ from .canal_output_cache import (
 from .geometry import Mesh
 from .metro_export import validate_plot
 from .metro_rendering import SparseMetroRenderer
+from .plot_order import write_plot_order
 from .preview import render_preview
 from .projection import Projection
+from .render_rules import ORIGINAL_INK
 
 
-def export_canal(scene, output, *, preview_width=2200, detail_sheet=True):
+def export_canal(scene, output, *, preview_width=2200, detail_sheet=True, ink=ORIGINAL_INK):
+    scene.reference.crossing_outline = ink.crossing_outline
+    scene.reference.paired_arches = ink.paired_arches
     started = time.perf_counter()
+    gap = ink.crossing_gap
+    if ink.crossing_occlusion == "whole_bridge":
+        projection = Projection.fit(
+            [p for m in scene.meshes for p in m.primitives],
+            scene.view.camera,
+            scene.page.drawing_rect,
+        )
+        gap = ink.effective_crossing_gap(scene.options.pen_width, projection.scale)
+        visibility = audit_whole_bridge_layers(
+            scene.reference,
+            scene.view.camera,
+            gap=gap,
+            central_radius=ink.crossing_radius,
+        )
+        if not visibility["checks_passed"]:
+            raise ValueError(f"Whole-bridge passage layers are not separated: {visibility}")
+        visibility["stroke_aware_gap"] = gap
+        scene.reports["whole_bridge_report"] = visibility
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     cache = bundle_cache(scene)
     key = (
-        output_key(scene, "main", {"preview": preview_width, "details": detail_sheet})
+        output_key(
+            scene, "main", {"preview": preview_width, "details": detail_sheet, "ink": asdict(ink)}
+        )
         if cache
         else None
     )
@@ -52,9 +78,23 @@ def export_canal(scene, output, *, preview_width=2200, detail_sheet=True):
         timings[name] = now - stamp
         stamp = now
 
-    minimum = max(0.55, scene.options.pen_width * 1.8)
+    minimum = ink.fragment_threshold(scene.options.pen_width)
     renderer = SparseMetroRenderer(
-        Mesh("ground"), scene.meshes, pen_width=scene.options.pen_width, min_fragment=minimum
+        Mesh("ground"),
+        scene.meshes,
+        pen_width=scene.options.pen_width,
+        min_fragment=minimum,
+        simplify=ink.simplify,
+        continuous=ink.continuous_rails,
+        detail_min_fragment=ink.detail_minimum_fragment,
+        bridge_visibility=WholeBridgeVisibility(
+            scene.reference,
+            scene.view.camera,
+            gap=gap,
+            central_radius=ink.crossing_radius,
+        )
+        if ink.crossing_occlusion == "whole_bridge"
+        else None,
     )
     with tempfile.TemporaryDirectory(dir=output, prefix=".canal-render-") as directory:
         stage = Path(directory)
@@ -65,10 +105,13 @@ def export_canal(scene, output, *, preview_width=2200, detail_sheet=True):
         mark("svg_validation")
         coverage = audit_visible_banks(path, renderer, scene.view, scene.page, scene.canal, minimum)
         mark("visible_bank_check")
+        plot_order = write_plot_order(path)
+        mark("plot_order")
         projection = Projection.fit(renderer.primitives, scene.view.camera, scene.page.drawing_rect)
         reports = dict(
             scene.reports,
             canal_visible_bank_report=coverage,
+            plot_order_report=plot_order,
             plot_statistics=dict(
                 renderer.stats["view-01"],
                 metro_trains=2,

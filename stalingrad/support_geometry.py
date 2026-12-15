@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 
 from . import palette as P
-from .architecture import Column
+from .columns import Column
 from .geometry import Mesh, Vec3
 from .ribbon_geometry import transform_mesh
 

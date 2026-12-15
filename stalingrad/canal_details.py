@@ -10,6 +10,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from .canal_geometry import add_line, surface_quad
+from .geometry import Vec3
 
 
 @dataclass
@@ -32,6 +33,14 @@ class Chart:
     height_lean: float = 0
     face: int = 1
     rigid_frame: object = None
+    centered_height: bool = False
+    level_height: bool = False
+
+    def carrier_station(self, x, z=0):
+        if self.rigid:
+            return self.station
+        lean = self.height_lean * z if self.centered_height else 0
+        return self.station + (x + lean) * self.scale
 
     def point(self, x=0, y=0, z=0):
         x, y, z = x * self.scale, y * self.scale, z * self.scale
@@ -43,6 +52,18 @@ class Chart:
                 + f.across * (self.shift + self.side * y)
                 + f.normal * (self.face * z)
             )
+        if self.centered_height:
+            # A banked normal moves both wall tops towards the same bank.
+            # Raise locks in depth instead, and follow the curved centreline
+            # for the longitudinal lean that makes their arches visible.
+            f = self.path.frame(self.station + x + self.height_lean * z)
+            offset = self.shift + self.side * y
+            height = self.face * z * f.normal.y
+            if self.level_height:
+                # Equal gate and wall elevations avoid one leaf hiding its
+                # counterpart when the canal's material section is banked.
+                height -= f.across.y * offset
+            return f.point(offset) + Vec3(0, height, 0)
         point = self.path.point(self.station + x, self.shift + self.side * y, self.face * z)
         return point + self.path.frame(self.station + x).tangent * (self.height_lean * z)
 
@@ -51,9 +72,7 @@ def stroke(mesh, label, chart, points):
     if chart.face < 0:
         label = "underside " + label
     p = add_line(mesh, f"{mesh.owner} / {label}", [chart.point(*p) for p in points])
-    p.canal_stations = tuple(
-        chart.station if chart.rigid else chart.station + x * chart.scale for x, _, _ in points
-    )
+    p.canal_stations = tuple(chart.carrier_station(x, z) for x, _, z in points)
     if len(getattr(chart.path, "face_signs", (1,))) == 2:
         p.surface_facing = tuple(
             (chart.rigid_frame or chart.path.frame(s)).normal * chart.face for s in p.canal_stations
@@ -71,10 +90,7 @@ def circle(mesh, label, chart, x, y, radius, z=0.2, opaque=False, n=20):
         p = mesh.face(
             [chart.point(*p) for p in points[:-1]], "#c3cdc5", stroke=None, two_sided=True
         )
-        p.canal_stations = tuple(
-            chart.station if chart.rigid else chart.station + x * chart.scale
-            for x, _, _ in points[:-1]
-        )
+        p.canal_stations = tuple(chart.carrier_station(x, z) for x, _, z in points[:-1])
 
 
 def panel(mesh, label, chart, outline, z, opaque=True):
@@ -91,10 +107,7 @@ def panel(mesh, label, chart, outline, z, opaque=True):
                     (world[0], world[i], world[i + 1]), "#cac4ae", stroke=None, two_sided=True
                 )
         for p in mesh.primitives[before:]:
-            p.canal_stations = tuple(
-                chart.station if chart.rigid else chart.station + x * chart.scale
-                for x, _, _ in points
-            )
+            p.canal_stations = tuple(chart.carrier_station(x, z) for x, _, z in points)
 
 
 def solid(mesh, label, chart, outline, bottom, top, lower_outline=None):
@@ -111,10 +124,7 @@ def solid(mesh, label, chart, outline, bottom, top, lower_outline=None):
         surface_quad(mesh, [chart.point(*p) for p in corners])
         for primitive in mesh.primitives[before:]:
             primitive.owner = f"{mesh.owner} / {label} sides"
-            primitive.canal_stations = tuple(
-                chart.station if chart.rigid else chart.station + p[0] * chart.scale
-                for p in corners
-            )
+            primitive.canal_stations = tuple(chart.carrier_station(p[0], p[2]) for p in corners)
         stroke(mesh, label + " corners", chart, [lower[i], upper[i]])
 
 
@@ -304,7 +314,9 @@ class LockChamber:
         end = self.length / 2
         outside = (
             min(
-                chart.path.water_width_at(chart.station + x) / 2 for x in np.linspace(-end, end, 29)
+                chart.path.water_width_at(chart.carrier_station(x, z)) / 2
+                for x in np.linspace(-end, end, 29)
+                for z in (0, self.maximum_height)
             )
             - 0.05
         )
@@ -346,7 +358,11 @@ class LockChamber:
                     surface_quad(mesh, [chart.point(*p) for p in corners])
                 for primitive in mesh.primitives[before:]:
                     primitive.owner = f"{mesh.owner} / {name} stone walls"
-                    primitive.canal_stations = (chart.station + x0, chart.station + x1)
+                    primitive.canal_stations = tuple(
+                        chart.carrier_station(x, z)
+                        for x in (x0, x1)
+                        for z in (0.03, self.wall_height)
+                    )
             for y in (side * inside, side * outside):
                 for z in (0.03, self.wall_height):
                     stroke(mesh, name + " stone wall edges", chart, [(x, y, z) for x in samples])
@@ -431,8 +447,8 @@ class LockChamber:
             )
             for primitive in mesh.primitives[before:]:
                 primitive.canal_stations = (
-                    chart.station + bridge_x - 0.55,
-                    chart.station + bridge_x + 0.55,
+                    chart.carrier_station(bridge_x - 0.55, z0),
+                    chart.carrier_station(bridge_x + 0.55, z1),
                 )
         for side in (-1, 1):
             xx = bridge_x + side * 0.55
@@ -456,7 +472,11 @@ class LockChamber:
                     mesh,
                     name + " footbridge diagonal ironwork",
                     chart,
-                    [(xx, y0, z0), (xx, y1, z1 + 1.0)],
+                    (
+                        [(xx, y0, z0 + 1.0), (xx, y1, z1)]
+                        if chart.level_height and y0 >= 0
+                        else [(xx, y0, z0), (xx, y1, z1 + 1.0)]
+                    ),
                 )
         register(mesh, "lock chamber", chart, [(-end, -outside), (end, outside)])
 
@@ -654,15 +674,15 @@ class Barge:
         mesh.landmarks["barge"] = chart.station
 
 
-class RotondeHeadPools:
+class CanalHeadPools:
     """Paired long side basins beside a round-ended sloping central apron.
 
     Reference 3 defines the nose and the two flanking pavilion/pool strips. These
-    are the Rotonde-side reflecting basins, distinct from the summer bathing cells.
+    are the Canal-head reflecting basins, distinct from the summer bathing cells.
     """
 
     def build(self, mesh, chart):
-        mesh.landmarks["Rotonde-side paired basins"] = chart.station
+        mesh.landmarks["Canal-head paired basins"] = chart.station
         mesh.head_basins = []
         for side in (-1, 1):
             outline = [
@@ -673,7 +693,7 @@ class RotondeHeadPools:
                 (side * 6.2, 6.8),
             ]
             mesh.head_basins.append(tuple(outline))
-            panel(mesh, "Rotonde-side reflecting basins", chart, outline, 0.10)
+            panel(mesh, "Canal-head reflecting basins", chart, outline, 0.10)
             # Quiet water strokes, kept wholly in the two elongated side pools.
             for y in np.arange(9, 23, 2.1):
                 stroke(
@@ -688,38 +708,6 @@ class RotondeHeadPools:
                     chart,
                     [(side * 10.1, y + 0.5, 0.13), (side * 12.0, y + 0.5, 0.13)],
                 )
-            panel(
-                mesh,
-                "long quay pavilions",
-                chart,
-                [(side * 13.8, 8), (side * 16.2, 8), (side * 16.2, 24), (side * 13.8, 24)],
-                1.2,
-            )
-            for y in np.arange(9, 24, 3):
-                panel(
-                    mesh,
-                    "pavilion piers",
-                    chart,
-                    [
-                        (side * 13.2, y - 0.45),
-                        (side * 13.8, y - 0.45),
-                        (side * 13.8, y + 0.45),
-                        (side * 13.2, y + 0.45),
-                    ],
-                    0.8,
-                )
-            for y in (11, 18, 24):
-                circle(mesh, "quay treetops", chart, side * 15.2, y, 1.15, z=3.9, opaque=True, n=12)
-                stroke(
-                    mesh,
-                    "quay treetop branches",
-                    chart,
-                    [
-                        (side * 15.2 - 1, y, 3.92),
-                        (side * 15.2, y + 0.5, 3.92),
-                        (side * 15.2 + 0.8, y - 0.5, 3.92),
-                    ],
-                )
 
         nose = [(4.7 * math.cos(a), 8.0 - 1.8 * math.sin(a)) for a in np.linspace(0, math.pi, 25)]
         apron = nose + [(-4.7, 25), (4.7, 25)]
@@ -733,7 +721,7 @@ class RotondeHeadPools:
             lower.append(bottom)
         stroke(mesh, "apron lower waterline", chart, lower)
         for y in (13.5, 14.4, 15.3):
-            stroke(mesh, "Rotonde-side broad steps", chart, [(-4.2, y, 0.82), (4.2, y, 0.82)])
+            stroke(mesh, "Canal-head broad steps", chart, [(-4.2, y, 0.82), (4.2, y, 0.82)])
 
         register(mesh, "paired head basins", chart, [(-16.5, 5), (16.5, 25)], "annex")
 

@@ -77,11 +77,14 @@ class CanalDetailOptions:
     boat_phase: float | None = None
     boat_from_below: bool = False
     head_pools: bool = True
+    level_lock_phases: tuple = ()
 
     def __post_init__(self):
         if (
             any(not math.isfinite(phase) or not 0 <= phase < 1 for phase in self.lock_phases)
             or len(set(self.lock_phases)) != len(self.lock_phases)
+            or any(phase not in self.lock_phases for phase in self.level_lock_phases)
+            or len(set(self.level_lock_phases)) != len(self.level_lock_phases)
             or not all(math.isfinite(v) for v in (self.water_lean, self.lock_lean))
             or not math.isfinite(self.boat_scale)
             or self.boat_scale <= 0

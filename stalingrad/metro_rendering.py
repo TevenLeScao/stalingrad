@@ -7,10 +7,11 @@ from shapely import STRtree
 from shapely.geometry import LineString, Point
 
 from .plotter import PlotterRenderer
+from .projection import Projection
 from .svg import SVG_HEADER, parse_polyline_path
 
 
-def join_nearby_paths(lines, gap=0.45):
+def join_nearby_paths(lines, gap=0.45, forbidden=None):
     """Resolve compatible endpoints once, then assemble non-cyclic chains."""
     paths = [list(line.coords) for line in lines]
     if not paths:
@@ -31,6 +32,12 @@ def join_nearby_paths(lines, gap=0.45):
             continue
         delta = endpoints[second] - endpoints[first]
         length = float(np.linalg.norm(delta))
+        if (
+            forbidden is not None
+            and length > 1e-9
+            and LineString((endpoints[first], endpoints[second])).intersects(forbidden)
+        ):
+            continue
         va, vb = directions[first], directions[second]
         if length > gap or va.dot(vb) > -0.8:
             continue
@@ -72,28 +79,138 @@ def join_nearby_paths(lines, gap=0.45):
     return result
 
 
+def close_shaft_ends(lines, feet, *, axis_tolerance=0.8, covered_tolerance=0.08):
+    """Close each visible support shaft where it meets its own deck.
+
+    Hidden-line removal leaves the two shaft silhouettes open when the
+    capital is concealed by the deck. The far end from each projected foot
+    is the deck side; the base end already has its plinth outline.
+    """
+    closures = []
+    for foot in map(np.asarray, feet):
+        shafts = []
+        for index, line in enumerate(lines):
+            coords = np.asarray(line.coords)
+            if line.length < 2.0:
+                continue
+            near, far = sorted((coords[0], coords[-1]), key=lambda p: np.linalg.norm(p - foot))
+            direction = far - near
+            length = np.linalg.norm(direction)
+            if length < 1e-9:
+                continue
+            direction /= length
+            normal = np.array([-direction[1], direction[0]])
+            offset = float((near - foot) @ normal)
+            if abs(offset) > axis_tolerance or (near - foot) @ direction < -axis_tolerance:
+                continue
+            shafts.append((direction, offset, far, index, line.length))
+        if len(shafts) < 2:
+            continue
+        # Cluster the silhouettes of this foot's shaft by their direction.
+        reference = max(shafts, key=lambda s: s[4])[0]
+        shafts = [s for s in shafts if s[0] @ reference > 0.995]
+        middle = (min(s[1] for s in shafts) + max(s[1] for s in shafts)) / 2
+        sides = [
+            [s for s in shafts if s[1] < middle],
+            [s for s in shafts if s[1] >= middle],
+        ]
+        if not all(sides):
+            continue
+        sides = [max(side, key=lambda s: (s[2] - foot) @ reference) for side in sides]
+        if sides[1][1] - sides[0][1] < 0.15:
+            continue
+        a, b = sides[0][2], sides[1][2]
+        cap = LineString((a, b))
+        shaft_indices = {s[3] for s in shafts}
+        covered = any(
+            cap.buffer(covered_tolerance).intersection(line).length > cap.length * 0.7
+            for index, line in enumerate(lines)
+            if index not in shaft_indices
+        )
+        if covered:
+            continue
+        closures.append(cap)
+    return closures
+
+
 class SparseMetroRenderer(PlotterRenderer):
-    def __init__(self, *args, min_fragment=0.55, simplify=0.025, continuous=True, **kwargs):
+    def __init__(
+        self,
+        *args,
+        min_fragment=0.55,
+        simplify=0.025,
+        continuous=True,
+        detail_min_fragment=None,
+        bridge_visibility=None,
+        **kwargs,
+    ):
         super().__init__(*args, **kwargs)
         self.min_fragment = min_fragment
         self.simplify = simplify
         self.continuous = continuous
+        self.detail_min_fragment = detail_min_fragment
+        self.bridge_visibility = bridge_visibility
 
     def _strokes(self, primitives, camera, reflection=False, scale=1):
         result = []
         solids = [
             p for p in primitives if p.owner.endswith(("/ simple iron columns", "/ metro train"))
         ]
-        result.extend(super()._strokes(solids, camera, reflection, scale))
+        solid_strokes = super()._strokes(solids, camera, reflection, scale)
+        if self.bridge_visibility is None:
+            result.extend(solid_strokes)
+        else:
+            for owner, path in solid_strokes:
+                for a, b in zip(path, path[1:]):
+                    for piece in self.bridge_visibility.shadow_clip(a, b):
+                        result.append((owner, piece))
         for p in primitives:
             if p.fill or not p.stroke:
                 continue
             projected = [(x, y, d + 0.045) for x, y, d in (camera.project(q) for q in p.points)]
-            facing = getattr(p, "surface_facing", None)
+            # Truss rows belong to opposite outward-facing sides. Two-sided
+            # line geometry does not make the rear structural side visible.
+            side_facing = getattr(p, "side_facing", None)
+            if (
+                self.bridge_visibility is not None
+                and getattr(self.bridge_visibility.reference, "paired_arches", False)
+                and p.two_sided
+                and side_facing is not None
+                and p.owner.endswith(("/ side arches", "/ truss bracing"))
+            ):
+                side_facing = None
+            facing = side_facing if side_facing is not None else getattr(p, "surface_facing", None)
+            silhouette = 1e-8 if side_facing is not None else 0
+            if self.bridge_visibility is not None:
+                values = (
+                    [n.dot(camera.direction) + silhouette for n in facing]
+                    if facing is not None
+                    else None
+                )
+                for i, (a, b) in enumerate(zip(projected, projected[1:])):
+                    start, end = a, b
+                    if values is not None:
+                        va, vb = values[i : i + 2]
+                        if va <= 0 and vb <= 0:
+                            continue
+                        if (va > 0) != (vb > 0):
+                            t = va / (va - vb)
+                            edge = tuple(x + (y - x) * t for x, y in zip(a, b))
+                            if va <= 0:
+                                start = edge
+                            else:
+                                end = edge
+                    stroke_owner = self.bridge_visibility.stroke_owner(p, i, start, end, p.owner)
+                    for piece in self.bridge_visibility.clip(p, i, start, end):
+                        for visible in self.bridge_visibility.local_clip(
+                            p, i, *piece, stroke_owner
+                        ):
+                            result.append((stroke_owner, visible))
+                continue
             if facing is not None:
                 # Clip continuous face details at the actual change of side,
                 # interpolating the endpoint instead of chopping into samples.
-                values = [n.dot(camera.direction) for n in facing]
+                values = [n.dot(camera.direction) + silhouette for n in facing]
                 run = []
                 for a, b, va, vb in zip(projected, projected[1:], values, values[1:]):
                     if va <= 0 and vb <= 0:
@@ -125,6 +242,7 @@ class SparseMetroRenderer(PlotterRenderer):
         raw = super()._view(view, rect, prefix)
         root = ET.fromstring(f"<svg {SVG_HEADER}>{raw}</svg>")
         count, total = 0, 0.0
+        projection = Projection.fit(self.primitives, view.camera, rect)
         for group in root.iter():
             if "data-structure" not in group.attrib:
                 continue
@@ -139,12 +257,37 @@ class SparseMetroRenderer(PlotterRenderer):
             if self.continuous and group.attrib["data-structure"].endswith(
                 ("/ running rails", "/ girder outlines")
             ):
-                lines = join_nearby_paths(lines, gap=self.pen_width * 1.5)
+                forbidden = (
+                    self.bridge_visibility.forbidden_joins(
+                        group.attrib["data-structure"], projection
+                    )
+                    if self.bridge_visibility
+                    else None
+                )
+                lines = join_nearby_paths(lines, gap=self.pen_width * 1.5, forbidden=forbidden)
+            if group.attrib["data-structure"].endswith("/ simple iron columns"):
+                feet = [
+                    projection.to_page(*view.camera.project(foot)[:2])
+                    for mesh in self.meshes
+                    for _, foot in getattr(mesh, "pillar_records", ())
+                ]
+                lines = lines + close_shaft_ends(lines, feet)
             for element in elements:
                 group.remove(element)
             for line in lines:
                 line = line.simplify(self.simplify)
-                if line.length < self.min_fragment:
+                threshold = self.min_fragment
+                if self.detail_min_fragment is not None and group.attrib["data-structure"].endswith(
+                    (
+                        "/ truss bracing",
+                        "/ side arches",
+                        "/ underside diagonal bracing",
+                        "/ underside cross beams",
+                        "/ evenly spaced sleepers",
+                    )
+                ):
+                    threshold = max(threshold, self.detail_min_fragment)
+                if line.length < threshold:
                     continue
                 element = ET.SubElement(group, "{http://www.w3.org/2000/svg}path")
                 element.attrib["d"] = self._path(line.coords)

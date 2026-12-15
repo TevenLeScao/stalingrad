@@ -1,0 +1,31 @@
+{
+  "checks_passed": true,
+  "scope": "Verified A/B orders and central full-deck/rear-A separation",
+  "crossings_checked": 16,
+  "central_shell": {
+    "checks_passed": true,
+    "scope": "Complete central foreground A deck versus rear A arches, braces and girders",
+    "foreground_faces": 608,
+    "rear_segments_checked": 1174,
+    "minimum_rear_structure_clearance": 10.469216515152809,
+    "conflicts": [],
+    "worst_conflict": null,
+    "carrier_corrections": [
+      {
+        "rear_track": 0,
+        "rear_parameter": 0.8681629885034572,
+        "depth_adjustment": -14.720605378518796,
+        "previous_gap": -13.72060537792538
+      }
+    ],
+    "whole_bridge": {
+      "checks_passed": true,
+      "definition": "The complete upper deck-and-arch assembly covers all lower assembly ink",
+      "passage_layers": 5,
+      "geometry_points_checked": 68120,
+      "minimum_clearance": 0.9978845928488056,
+      "conflicts": [],
+      "worst_conflict": null
+    }
+  }
+}

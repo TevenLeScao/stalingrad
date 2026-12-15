@@ -5,7 +5,7 @@ from pathlib import Path
 
 from shapely.geometry import Polygon
 
-from stalingrad import Camera, Canal, Mesh, PlotterRenderer, Vec3, View
+from stalingrad import Camera, Mesh, PlotterRenderer, Vec3, View
 from stalingrad.plotter import HiddenLineSolver, Surface
 from stalingrad.stroke_font import stroke_text
 
@@ -72,19 +72,6 @@ class HiddenLineTests(unittest.TestCase):
         self.assertEqual(len(strokes), 1)
         solver = HiddenLineSolver(renderer._surfaces(mesh.primitives, camera))
         self.assertTrue(solver.segment(*strokes[0][1]))
-
-    def test_site_base_has_a_hole_for_water(self):
-        canal = Canal(end=60)
-        ground = Mesh("site")
-        p = ground.face(
-            [Vec3(-30, 0, -0.08), Vec3(30, 0, -0.08), Vec3(30, 80, -0.08), Vec3(-30, 80, -0.08)],
-            "#aabbcc",
-        )
-        p.owner = "SiteBase"
-        renderer = PlotterRenderer(ground, [], water=canal.water_outline)
-        surfaces = renderer._surfaces(ground.primitives, Camera(90, 30))
-        self.assertEqual(len(surfaces[0].polygon.interiors), 1)
-        self.assertEqual(renderer._strokes(ground.primitives, Camera(90, 30)), [])
 
 
 if __name__ == "__main__":

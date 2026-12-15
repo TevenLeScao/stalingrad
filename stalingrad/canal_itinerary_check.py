@@ -4,6 +4,7 @@ import json
 import math
 import time
 import xml.etree.ElementTree as ET
+from dataclasses import asdict
 from pathlib import Path
 
 from shapely import STRtree
@@ -11,7 +12,6 @@ from shapely.geometry import LineString, box
 
 from .canal_detail_sheet import make_detail_sheet, path_string
 from .canal_export import export_canal
-from .canal_itinerary import ITINERARY
 from .canal_output_cache import (
     bundle_cache,
     output_files,
@@ -19,9 +19,11 @@ from .canal_output_cache import (
     restore_bundle,
     runtime_report,
 )
+from .canal_rules import ORIGINAL_CROSSINGS
 from .metro_export import validate_plot
 from .preview import render_preview
 from .projection import Projection
+from .render_rules import ORIGINAL_INK
 from .stroke_font import stroke_text
 from .svg import parse_polyline_path
 
@@ -41,10 +43,60 @@ LABEL_OFFSETS = (
 )
 
 
-def export_fixed_itinerary(scene, output, *, preview_width=2200):
+def make_crossing_pair_sheet(scene, source, output, stats, preview_width):
+    """Compare the two requested opposite pairs at matching magnifications."""
+    projection = Projection(scene.view.camera, **stats["projection"])
+    path = scene.canal.path
+    crops = []
+    stops = {s.number: s for s in getattr(path, "crossing_rules", ORIGINAL_CROSSINGS).stops}
+    for pair in ((2, 8), (4, 10)):
+        if any(number not in stops for number in pair):
+            continue
+        bounds = []
+        for number in pair:
+            stop = stops[number]
+            points = []
+            for index in range(65):
+                station = (stop.start + (stop.end - stop.start) * index / 64) * path.length
+                for side in (-1, 1):
+                    point = path.point(station, side * path.width_at(station) / 2)
+                    points.append(projection.to_page(*scene.view.camera.project(point)[:2]))
+            padding = projection.scale * 7
+            bounds.append(
+                (
+                    min(p[0] for p in points) - padding,
+                    min(p[1] for p in points) - padding,
+                    max(p[0] for p in points) + padding,
+                    max(p[1] for p in points) + padding,
+                )
+            )
+        width = max(b[2] - b[0] for b in bounds)
+        height = max(b[3] - b[1] for b in bounds)
+        for number, (x0, y0, x1, y1) in zip(pair, bounds):
+            x, y = (x0 + x1) / 2, (y0 + y1) / 2
+            crops.append(
+                (
+                    f"CROSSING {number}",
+                    (x - width / 2, y - height / 2, x + width / 2, y + height / 2),
+                )
+            )
+    if not crops:
+        return
+    make_detail_sheet(
+        source,
+        Path(output) / "crossing_pairs_a4.svg",
+        preview_width=preview_width,
+        crops=crops,
+        heading="STALINGRAD / CROSSINGS 2-8 AND 4-10",
+    )
+
+
+def export_fixed_itinerary(scene, output, *, preview_width=2200, ink=ORIGINAL_INK):
     started = time.perf_counter()
     cache = bundle_cache(scene)
-    key = output_key(scene, "full", {"preview": preview_width}) if cache else None
+    key = (
+        output_key(scene, "full", {"preview": preview_width, "ink": asdict(ink)}) if cache else None
+    )
     cached = cache.load(key) if cache else None
     report = scene.reports.get("iteration_report", {})
     if cached is not None:
@@ -58,7 +110,7 @@ def export_fixed_itinerary(scene, output, *, preview_width=2200):
             (Path(output) / "plot_statistics.json").read_text()
         )
     report["full_export_cache_hit"] = False
-    source, stats = export_canal(scene, output, preview_width=preview_width)
+    source, stats = export_canal(scene, output, preview_width=preview_width, ink=ink)
     main_finished = time.perf_counter()
     root = ET.parse(source).getroot()
     ink = STRtree(
@@ -73,7 +125,9 @@ def export_fixed_itinerary(scene, output, *, preview_width=2200):
     ET.register_namespace("", namespace)
     projection = Projection(scene.view.camera, **stats["projection"])
     labels = ET.SubElement(root, f"{{{namespace}}}g", {"id": "crossing-numbers"})
-    for stop, (dx, dy) in zip(ITINERARY, LABEL_OFFSETS):
+    for stop, (dx, dy) in zip(
+        getattr(scene.canal.path, "crossing_rules", ORIGINAL_CROSSINGS).stops, LABEL_OFFSETS
+    ):
         origin = scene.canal.path.frame(stop.phase * scene.canal.path.length).origin
         x, y = projection.to_page(*scene.view.camera.project(origin)[:2])
         candidates = [(dx, dy)] + [
@@ -110,6 +164,7 @@ def export_fixed_itinerary(scene, output, *, preview_width=2200):
         render_preview(destination, preview_width)
     else:
         destination.with_suffix(".png").unlink(missing_ok=True)
+    make_crossing_pair_sheet(scene, source, output, stats, preview_width)
     numbering_finished = time.perf_counter()
     spans = getattr(scene.canal.path.profile, "twist_spans", ())
     if spans:

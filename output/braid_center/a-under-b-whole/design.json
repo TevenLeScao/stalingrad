@@ -1,0 +1,289 @@
+{
+  "profile": {
+    "flat_spans": [
+      [
+        0.082,
+        0.286
+      ],
+      [
+        0.582,
+        0.787
+      ]
+    ],
+    "projected_width": null,
+    "outer_bank_degrees": 34.0,
+    "blend_length": 4.0,
+    "twist_spans": [
+      [
+        0.29,
+        0.5469999999999999
+      ],
+      [
+        0.414,
+        0.928
+      ],
+      [
+        0.79,
+        1.0470000000000002
+      ],
+      [
+        0.914,
+        1.428
+      ]
+    ],
+    "twist_degrees": -180,
+    "clearance_margin": 0.3,
+    "allow_overlap": true,
+    "depth_spacing": 4,
+    "flatten_at_locks_only": true
+  },
+  "details": {
+    "lock_phases": [
+      0.067,
+      0.567
+    ],
+    "water_lean": 0.25,
+    "lock_lean": 0.4,
+    "boat_scale": 2.3,
+    "boat_outside": true,
+    "boat_phase": 0.918,
+    "boat_from_below": true,
+    "head_pools": false,
+    "level_lock_phases": [
+      0.067
+    ]
+  },
+  "crossings": {
+    "stops": [
+      {
+        "number": 1,
+        "phase": 0.998,
+        "start": 0.99,
+        "end": 0.006,
+        "mode": "over",
+        "description": "OVER"
+      },
+      {
+        "number": 2,
+        "phase": 0.046,
+        "start": 0.023,
+        "end": 0.069,
+        "mode": "over",
+        "description": "OVER"
+      },
+      {
+        "number": 3,
+        "phase": 0.11,
+        "start": 0.087,
+        "end": 0.127,
+        "mode": "middle",
+        "description": "UNDER / OVER - THREE WAY"
+      },
+      {
+        "number": 4,
+        "phase": 0.171,
+        "start": 0.147,
+        "end": 0.196,
+        "mode": "free",
+        "description": "MIDDLE OF THE KNOT"
+      },
+      {
+        "number": 5,
+        "phase": 0.242,
+        "start": 0.214,
+        "end": 0.25,
+        "mode": "middle",
+        "description": "OVER / UNDER - THREE WAY"
+      },
+      {
+        "number": 6,
+        "phase": 0.267,
+        "start": 0.258,
+        "end": 0.286,
+        "mode": "under",
+        "description": "UNDER"
+      },
+      {
+        "number": 7,
+        "phase": 0.499,
+        "start": 0.492,
+        "end": 0.507,
+        "mode": "under",
+        "description": "UNDER"
+      },
+      {
+        "number": 8,
+        "phase": 0.546,
+        "start": 0.524,
+        "end": 0.568,
+        "mode": "over",
+        "description": "OVER"
+      },
+      {
+        "number": 9,
+        "phase": 0.61,
+        "start": 0.586,
+        "end": 0.626,
+        "mode": "middle",
+        "description": "UNDER / OVER - THREE WAY"
+      },
+      {
+        "number": 10,
+        "phase": 0.673,
+        "start": 0.648,
+        "end": 0.698,
+        "mode": "free",
+        "description": "MIDDLE OF THE KNOT"
+      },
+      {
+        "number": 11,
+        "phase": 0.742,
+        "start": 0.715,
+        "end": 0.762,
+        "mode": "middle",
+        "description": "UNDER / OVER - THREE WAY"
+      },
+      {
+        "number": 12,
+        "phase": 0.768,
+        "start": 0.754,
+        "end": 0.787,
+        "mode": "over",
+        "description": "OVER - OPPOSITE CROSSING 6"
+      }
+    ],
+    "anchors": [
+      {
+        "stop": 3,
+        "position": [
+          -4.23,
+          23.13
+        ],
+        "tracks": [
+          0,
+          1
+        ]
+      },
+      {
+        "stop": 4,
+        "position": [
+          14.17,
+          6.62
+        ],
+        "tracks": [
+          0,
+          1
+        ]
+      },
+      {
+        "stop": 5,
+        "position": [
+          43.57,
+          -2.4
+        ],
+        "tracks": [
+          0,
+          0
+        ]
+      },
+      {
+        "stop": 6,
+        "position": [
+          52.08,
+          -19.62
+        ],
+        "tracks": [
+          0,
+          0
+        ]
+      },
+      {
+        "stop": 9,
+        "position": [
+          4.34,
+          -23.04
+        ],
+        "tracks": [
+          0,
+          1
+        ]
+      },
+      {
+        "stop": 10,
+        "position": [
+          -14.02,
+          -6.51
+        ],
+        "tracks": [
+          0,
+          1
+        ]
+      },
+      {
+        "stop": 11,
+        "position": [
+          -43.39,
+          2.53
+        ],
+        "tracks": [
+          0,
+          0
+        ]
+      },
+      {
+        "stop": 12,
+        "position": [
+          -51.9,
+          19.72
+        ],
+        "tracks": [
+          0,
+          0
+        ]
+      }
+    ],
+    "member_margin": 0.18,
+    "arena_depth": 100.0,
+    "expand_arena": true
+  },
+  "metro": {
+    "width": 5.2,
+    "bay": 7.5,
+    "supports": 5,
+    "step": 0.6,
+    "pen_width": 0.3,
+    "arches": true,
+    "trains": true,
+    "optimized_orientation": true,
+    "optimize_pillars": true,
+    "refine_center": true
+  },
+  "ink": {
+    "minimum_fragment": 0.55,
+    "pen_fragment_factor": 1.8,
+    "simplify": 0.025,
+    "continuous_rails": true,
+    "detail_minimum_fragment": null,
+    "crossing_occlusion": "whole_bridge",
+    "crossing_gap": 0.2,
+    "crossing_radius": 6.0
+  },
+  "metro_crossings": {
+    "symmetry": "original",
+    "variant": 1,
+    "central_order": "underside_over",
+    "match_b_bank": false,
+    "central_ab_order": "a_under_b",
+    "central_radius": 6.0,
+    "b_bank_degrees": 6,
+    "clearance": 40.0,
+    "lift_blend_length": 26.0,
+    "protected_train_radius": 25.0,
+    "central_structure_clearance": 0.5
+  },
+  "cleanup": {
+    "enabled": false,
+    "detail_radius": 4.5,
+    "gap": 0.32
+  }
+}

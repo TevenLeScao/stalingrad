@@ -11,11 +11,11 @@ from .metro_meshes import RibbonMesh
 from .metro_ribbon import SparseMetroRibbon
 from .metro_train import OrbitMetroTrain
 from .orbit_checks import audit_system
-from .orbit_paths import load_orbits
 from .pillar_placement import PillarPlacement
 from .projection import Page
 from .svg import View
 from .three_body_phase import shared_snapshot
+from .trajectories import TrajectorySource, load_trajectory
 
 DEFAULT_VIEW = View("TROIS CORPS / TROIS METROS", Camera(90, 0, Vec3(0, 0, 0)))
 
@@ -118,13 +118,15 @@ class MetroScene:
     reports: dict
     timings: dict
     layout_cache_hit: bool = False
+    trajectory: TrajectorySource | None = None
 
     @property
     def meshes(self):
         return self.tracks + self.trains
 
     def statistics(self):
-        snapshot = shared_snapshot()
+        source = getattr(self, "trajectory", None)
+        snapshot = source.metadata if source is not None else shared_snapshot()
         clearances = [
             abs(self.railways[c.a].center(c.ua).y - self.railways[c.b].center(c.ub).y)
             for c in self.crossings
@@ -139,7 +141,8 @@ class MetroScene:
             "constant_rail_gauge": self.tracks[0].gauge,
             "reference_crossings": len(self.crossings),
             "minimum_centerline_depth_clearance": round(min(clearances), 3) if clearances else None,
-            "orbit_source": snapshot["source_url"],
+            "trajectory": snapshot.get("name", "nc1"),
+            "orbit_source": snapshot.get("source_url", ""),
             "shared_orbit_time": snapshot["time"],
             "shared_orbit_phase": snapshot["phase"],
             "train_faces": [r.metro_side for r in self.railways],
@@ -155,10 +158,17 @@ class MetroScene:
         }
 
 
-def build_scene(options=MetroOptions(), *, view=DEFAULT_VIEW, page=Page(), cache=None):
+def build_scene(
+    options=MetroOptions(), *, view=DEFAULT_VIEW, page=Page(), cache=None, trajectory=None
+):
     timings = {}
     start = time.perf_counter()
-    railways, crossings = load_orbits(width=options.width, optimized=options.optimized_orientation)
+    source = (
+        load_trajectory(trajectory or "nc1")
+        if isinstance(trajectory, (str, type(None)))
+        else trajectory
+    )
+    railways, crossings = source.build(options.width, optimized=options.optimized_orientation)
     ribbons = ribbon_builders(railways, options)
     baseline = [ribbon.layout_stations() for ribbon in ribbons]
     trains = train_meshes(railways, options)
@@ -207,7 +217,7 @@ def build_scene(options=MetroOptions(), *, view=DEFAULT_VIEW, page=Page(), cache
         timings["pillar_layout"] = time.perf_counter() - start
 
     start = time.perf_counter()
-    if options.refine_center and options.optimized_orientation:
+    if source.approved_refinement and options.refine_center and options.optimized_orientation:
         profile = load_profile()
         if profile is not None:
             stations = [ribbon.layout_stations() for ribbon in ribbons]
@@ -231,8 +241,24 @@ def build_scene(options=MetroOptions(), *, view=DEFAULT_VIEW, page=Page(), cache
 
     start = time.perf_counter()
     tracks = [ribbon.build() for ribbon in ribbons]
-    reports["invariant_report"] = audit_system(railways, tracks + trains)
+    reports["invariant_report"] = audit_system(
+        railways,
+        tracks + trains,
+        anchor_targets=source.anchor_targets(),
+        require_weaving=source.requires_weaving,
+    )
+    reports["trajectory_report"] = source.metadata
     timings["assembly_and_audit"] = time.perf_counter() - start
     return MetroScene(
-        railways, crossings, tracks, trains, options, view, page, reports, timings, cache_hit
+        railways,
+        crossings,
+        tracks,
+        trains,
+        options,
+        view,
+        page,
+        reports,
+        timings,
+        cache_hit,
+        source,
     )

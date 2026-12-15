@@ -8,6 +8,7 @@ from .canal_geometry import CanalRibbon
 from .canal_itinerary import InvalidCachedDepth, assemble_fixed_itinerary, prepare_fixed_itinerary
 from .canal_layers import spaced_reference
 from .canal_profile import CanalDetailOptions, CanalProfile
+from .canal_rules import ORIGINAL_CROSSINGS
 from .iteration_cache import IterationCache, module_dependencies, source_fingerprint
 from .layout_cache import PlacementCache
 from .metro_scene import MetroOptions, build_scene
@@ -31,11 +32,12 @@ def reference_key(root, options=MetroOptions()):
     )
 
 
-def depth_key(root, metro_key, profile, details):
+def depth_key(root, metro_key, profile, details, rules=ORIGINAL_CROSSINGS):
     return source_fingerprint(
         Path(root) / "stalingrad",
         {
             "canal_depth": None,
+            "canal_rules": None,
             "canal_profile": None,
             "canal_layers": None,
             "canal_geometry": None,
@@ -46,7 +48,7 @@ def depth_key(root, metro_key, profile, details):
             "plotter": ("plane_from_points", "line_parts"),
             "canal_details": (
                 "Chart",
-                "RotondeHeadPools",
+                "CanalHeadPools",
                 "CanalFeature",
                 "stroke",
                 "circle",
@@ -56,6 +58,7 @@ def depth_key(root, metro_key, profile, details):
         },
         parameters={
             "metro": metro_key,
+            "crossing_rules": rules.signature(),
             "profile": asdict(profile),
             "lock_phases": details.lock_phases,
             "water_lean": details.water_lean,
@@ -91,6 +94,7 @@ def build_cached_itinerary(
     profile=CanalProfile(),
     details=CanalDetailOptions(),
     options=MetroOptions(),
+    rules=ORIGINAL_CROSSINGS,
     refresh=False,
     reuse_scene=True,
 ):
@@ -99,7 +103,7 @@ def build_cached_itinerary(
     timings = {}
     started = time.perf_counter()
     metro_key = reference_key(root, options)
-    key = depth_key(root, metro_key, profile, details)
+    key = depth_key(root, metro_key, profile, details, rules)
     decorated_key = scene_key(root, key, details)
     cached_scene = None if refresh or not reuse_scene else cache.load_scene(decorated_key)
     if cached_scene is not None:
@@ -125,11 +129,11 @@ def build_cached_itinerary(
     depth = None if refresh else cache.load_depth(key)
     try:
         plan = prepare_fixed_itinerary(
-            reference, profile=profile, details=details, depth_data=depth
+            reference, profile=profile, details=details, depth_data=depth, rules=rules
         )
     except InvalidCachedDepth:
         depth = None
-        plan = prepare_fixed_itinerary(reference, profile=profile, details=details)
+        plan = prepare_fixed_itinerary(reference, profile=profile, details=details, rules=rules)
     ribbon = None if refresh else cache.load_ribbon(key)
     ribbon_hit = ribbon is not None
     if ribbon is None:

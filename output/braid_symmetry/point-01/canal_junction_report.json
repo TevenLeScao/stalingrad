@@ -1,0 +1,90 @@
+{
+  "samples": 4096,
+  "multiple_layer_samples": 246,
+  "itinerary": [
+    {
+      "stop": 1,
+      "phase": 0.998,
+      "mode": "over",
+      "description": "OVER",
+      "canal_depth": 64.78003041116682
+    },
+    {
+      "stop": 2,
+      "phase": 0.046,
+      "mode": "over",
+      "description": "OVER",
+      "canal_depth": 55.39845389162456
+    },
+    {
+      "stop": 3,
+      "phase": 0.11,
+      "mode": "free",
+      "description": "DEPTH FOLLOWS THE METRO STUDY",
+      "canal_depth": -0.22658148838622658
+    },
+    {
+      "stop": 4,
+      "phase": 0.171,
+      "mode": "free",
+      "description": "DEPTH FOLLOWS THE METRO STUDY",
+      "canal_depth": 4.960029972736532
+    },
+    {
+      "stop": 5,
+      "phase": 0.242,
+      "mode": "free",
+      "description": "DEPTH FOLLOWS THE METRO STUDY",
+      "canal_depth": -43.969915367963736
+    },
+    {
+      "stop": 6,
+      "phase": 0.267,
+      "mode": "under",
+      "description": "UNDER",
+      "canal_depth": -78.62468213801036
+    },
+    {
+      "stop": 7,
+      "phase": 0.499,
+      "mode": "under",
+      "description": "UNDER",
+      "canal_depth": -63.93423405581773
+    },
+    {
+      "stop": 8,
+      "phase": 0.546,
+      "mode": "over",
+      "description": "OVER",
+      "canal_depth": -0.00014154062771471707
+    },
+    {
+      "stop": 9,
+      "phase": 0.61,
+      "mode": "free",
+      "description": "DEPTH FOLLOWS THE METRO STUDY",
+      "canal_depth": -10.730384741094657
+    },
+    {
+      "stop": 10,
+      "phase": 0.673,
+      "mode": "free",
+      "description": "DEPTH FOLLOWS THE METRO STUDY",
+      "canal_depth": -4.356955299604009
+    },
+    {
+      "stop": 11,
+      "phase": 0.742,
+      "mode": "free",
+      "description": "DEPTH FOLLOWS THE METRO STUDY",
+      "canal_depth": 0.012997396335160444
+    },
+    {
+      "stop": 12,
+      "phase": 0.768,
+      "mode": "over",
+      "description": "OVER - OPPOSITE CROSSING 6",
+      "canal_depth": 43.16315813655314
+    }
+  ]
+}

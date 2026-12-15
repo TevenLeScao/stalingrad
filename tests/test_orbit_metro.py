@@ -142,7 +142,7 @@ class ThreeBodyMetroTests(unittest.TestCase):
                 self.assertGreaterEqual(height, -1e-7)
                 self.assertLessEqual(height, top + 1e-7)
 
-    def test_open_far_side_trusses_are_not_back_face_culled(self):
+    def test_truss_rows_obey_their_outward_side_for_every_camera(self):
         r = self.railways[0]
         mesh = SparseMetroRibbon(
             r, bay=15, step=2, supports=0, arches=True, metro_side=r.metro_side
@@ -155,7 +155,29 @@ class ThreeBodyMetroTests(unittest.TestCase):
         self.assertEqual(len(pair), 2)
         renderer = SparseMetroRenderer(Mesh("ground"), [mesh], pen_width=0.3)
         for camera in (Camera(90, 0), Camera(-90, 0), Camera(45, 25)):
-            self.assertEqual(len(renderer._strokes(pair, camera)), 2)
+            for row in pair:
+                facing = [normal.dot(camera.direction) for normal in row.side_facing]
+                strokes = renderer._strokes([row], camera)
+                if max(facing) < -1e-8:
+                    self.assertEqual(strokes, [])
+                elif min(facing) > 0:
+                    self.assertEqual(len(strokes), 1)
+                self.assertTrue(row.two_sided)
+
+    def test_every_arch_post_and_brace_uses_its_own_station_side_normal(self):
+        checked = 0
+        for mesh in self.scene.tracks:
+            railway = self.railways[mesh.railway_index]
+            for primitive in mesh.primitives:
+                if not hasattr(primitive, "side_facing"):
+                    continue
+                self.assertEqual(len(primitive.side_facing), len(primitive.points))
+                stations = primitive.metro_stations
+                for station, normal in zip(stations, primitive.side_facing):
+                    expected = railway.frame(station).across * primitive.panel[1]
+                    self.assert_vec_close(normal, expected)
+                    checked += 1
+        self.assertGreater(checked, 100)
 
     def test_export_audit_rejects_a_missing_lateral_truss_row(self):
         r = self.railways[0]

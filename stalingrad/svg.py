@@ -45,10 +45,10 @@ class View:
 
 
 VIEWS = (
-    View("DEPUIS LE BASSIN", Camera(90, 14), "Rotonde, eau et reflets"),
+    View("DEPUIS LE BASSIN", Camera(90, 14), "Canal et reflets"),
     View("DERRIÈRE LE VIADUC", Camera(-84, 26), "Charpente de fer et rame de la ligne 2", True),
-    View("LA PLACE VUE DU CIEL", Camera(38, 63), "Rotonde, fontaine et rectangles des quais"),
-    View("LE MÉTRO EN DIAGONALE", Camera(158, 31), "Courbe des rails et alignements d'arbres"),
+    View("LA PLACE VUE DU CIEL", Camera(38, 63), "Courbes des voies et quais"),
+    View("LE MÉTRO EN DIAGONALE", Camera(158, 31), "Courbe des rails et supports"),
 )
 
 
@@ -165,20 +165,6 @@ class SvgRenderer:
         x, y, w, h = rect
         camera = view.camera
         primitives = self.primitives
-        if view.cutaway_context:
-            # Remove whole apartment blocks on the camera side of the square.
-            # The requested structures remain identical in all four views.
-            primitives = []
-            for mesh in self.meshes:
-                if mesh.owner == "ParisBlock":
-                    center = Vec3(
-                        sum(p.center.x for p in mesh.primitives) / len(mesh.primitives),
-                        sum(p.center.y for p in mesh.primitives) / len(mesh.primitives),
-                        0,
-                    )
-                    if camera.project(center)[2] > 0:
-                        continue
-                primitives.extend(mesh.primitives)
         allpoints = [
             camera.project(point) for p in self.ground.primitives + primitives for point in p.points
         ]
@@ -246,7 +232,7 @@ class SvgRenderer:
     def _document(width: float, height: float, body: str) -> str:
         return f'''<?xml version="1.0" encoding="UTF-8"?>
 <svg {SVG_HEADER} width="{width}mm" height="{height}mm" viewBox="0 0 {width} {height}">
-<title>Stalingrad — études de la Rotonde, du bassin et du métro aérien</title>
+<title>Stalingrad — trajectoires, canal et métro aérien</title>
 <desc>Procedural vector reconstruction based on six supplied photographs. Approximate geometry, four cameras. Every mark is editable SVG.</desc>
 <rect width="{width}" height="{height}" fill="{P.PAPER}"/>
 {body}

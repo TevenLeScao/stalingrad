@@ -67,6 +67,7 @@ OUTER_AND_CENTRAL_PROFILE = replace(
 )
 
 CURRENT_DETAILS = CanalDetailOptions(
+    level_lock_phases=(0.067,),
     boat_scale=2.3,
     boat_outside=True,
     boat_phase=0.918,
@@ -78,13 +79,14 @@ CURRENT_OUTPUT = Path("output/canal_braid/twist_placements/04-outer-and-central"
 
 def generate_outer_and_central(root, output, *, preview_width=2200):
     root, output = Path(root), Path(output)
-    scene = build_cached_itinerary(
-        root,
-        profile=OUTER_AND_CENTRAL_PROFILE,
-        details=CURRENT_DETAILS,
+    from .braid_design import ORIGINAL_DESIGN, build_design, write_design_settings
+
+    scene = build_design(root, ORIGINAL_DESIGN)
+    path, _ = export_fixed_itinerary(
+        scene, output, preview_width=preview_width, ink=ORIGINAL_DESIGN.ink
     )
-    path, _ = export_fixed_itinerary(scene, output, preview_width=preview_width)
     write_current_settings(output)
+    write_design_settings(ORIGINAL_DESIGN, output)
     return path
 
 

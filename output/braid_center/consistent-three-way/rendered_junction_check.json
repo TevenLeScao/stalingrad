@@ -1,0 +1,23 @@
+{
+  "checks_passed": true,
+  "painted_ink_overlap_with_higher_strands": {
+    "B-return-left": 0.0,
+    "B-main-upper": 0.0,
+    "B-main-lower": 0.0,
+    "B-return-right": 0.0,
+    "A-wide": 0.0,
+    "A-small": 0.0,
+    "connection B-main-lower to B-return-left": 0.0,
+    "connection B-main-upper to B-return-right": 0.0
+  },
+  "named_paths": {
+    "B-return-left": 81,
+    "B-main-upper": 43,
+    "B-main-lower": 46,
+    "B-return-right": 79,
+    "A-wide": 57,
+    "A-small": 97,
+    "connection B-main-lower to B-return-left": 17,
+    "connection B-main-upper to B-return-right": 17
+  }
+}

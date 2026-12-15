@@ -1,0 +1,10 @@
+{
+  "checks_passed": true,
+  "definition": "The complete upper deck-and-arch assembly covers all lower assembly ink",
+  "passage_layers": 57,
+  "geometry_points_checked": 169822,
+  "minimum_clearance": 57.332589765519806,
+  "conflicts": [],
+  "worst_conflict": null,
+  "stroke_aware_gap": 0
+}

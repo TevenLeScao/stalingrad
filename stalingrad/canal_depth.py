@@ -1,7 +1,6 @@
 """Find a continuous depth corridor independently of scene decoration and export."""
 
 import math
-from dataclasses import dataclass
 
 import numpy as np
 from shapely import STRtree
@@ -9,32 +8,9 @@ from shapely.geometry import LineString, MultiPoint, Point, Polygon
 
 from .canal_geometry import CanalMesh, CanalPath, periodic_bspline
 from .canal_junctions import polygons, records
-
-
-@dataclass(frozen=True)
-class Stop:
-    number: int
-    phase: float
-    start: float
-    end: float
-    mode: str
-    description: str
-
-
-ITINERARY = (
-    Stop(1, 0.998, 0.99, 0.006, "over", "OVER"),
-    Stop(2, 0.046, 0.023, 0.069, "over", "OVER"),
-    Stop(3, 0.110, 0.087, 0.127, "middle", "UNDER / OVER - THREE WAY"),
-    Stop(4, 0.171, 0.147, 0.196, "middle", "MIDDLE OF THE KNOT"),
-    Stop(5, 0.242, 0.214, 0.250, "middle", "OVER / UNDER - THREE WAY"),
-    Stop(6, 0.267, 0.258, 0.286, "under", "UNDER"),
-    Stop(7, 0.499, 0.492, 0.507, "under", "UNDER"),
-    Stop(8, 0.546, 0.524, 0.568, "over", "OVER"),
-    Stop(9, 0.610, 0.586, 0.626, "middle", "UNDER / OVER - THREE WAY"),
-    Stop(10, 0.673, 0.648, 0.698, "middle", "MIDDLE OF THE KNOT"),
-    Stop(11, 0.742, 0.715, 0.762, "middle", "UNDER / OVER - THREE WAY"),
-    Stop(12, 0.768, 0.754, 0.787, "middle", "UNDER / OVER - THREE WAY"),
-)
+from .canal_rules import ITINERARY as ITINERARY
+from .canal_rules import ORIGINAL_CROSSINGS
+from .canal_rules import Stop as Stop
 
 
 def in_window(phase, start, end):
@@ -97,8 +73,18 @@ def feasible_bands(path, reference, samples=4096, margin=None):
 
     if margin is None:
         margin = getattr(getattr(path, "profile", None), "clearance_margin", 0.6)
+    rules = getattr(path, "crossing_rules", ORIGINAL_CROSSINGS)
+    itinerary = rules.stops
+    member_margin = rules.member_margin
     faces = getattr(path, "face_signs", (1,))
-    arena = 100.0 * max(1, getattr(reference, "depth_scale", 1))
+    arena = rules.arena_depth * max(1, getattr(reference, "depth_scale", 1))
+    if rules.expand_arena:
+        arena += max(
+            abs(p.y)
+            for mesh in reference.tracks + reference.trains
+            for primitive in mesh.primitives
+            for p in primitive.points
+        )
 
     items = records(
         [
@@ -113,7 +99,7 @@ def feasible_bands(path, reference, samples=4096, margin=None):
     members = iron_segments(reference)
     member_tree = STRtree([line for _, _, line in members])
     # The basin annex has one rigid carrier; constrain that carrier as a whole.
-    from .canal_details import Chart, RotondeHeadPools
+    from .canal_details import CanalHeadPools, Chart
     from .canal_layout import detail_layout
 
     layout = detail_layout(CanalPath(path.source), reference, 2)
@@ -124,7 +110,7 @@ def feasible_bands(path, reference, samples=4096, margin=None):
     annex = CanalMesh(path)
     if getattr(path.detail_options, "head_pools", True):
         for face in faces:
-            RotondeHeadPools().build(
+            CanalHeadPools().build(
                 annex, Chart(path, head, side=side, scale=scale, shift=shift, rigid=True, face=face)
             )
     annex_ceiling = arena
@@ -146,23 +132,13 @@ def feasible_bands(path, reference, samples=4096, margin=None):
             ]
             if values:
                 annex_ceiling = min(annex_ceiling, min(values) - 1.0)
-    anchors = {
-        3: (-4.23, 23.13),
-        4: (14.17, 6.62),
-        5: (43.57, -2.4),
-        6: (52.08, -19.62),
-        9: (4.34, -23.04),
-        10: (-14.02, -6.51),
-        11: (-43.39, 2.53),
-        12: (-51.9, 19.72),
-    }
     middle_limits = {}
-    for number, (x, z) in anchors.items():
+    for anchor in rules.anchors:
+        number = anchor.stop
+        x, z = anchor.position
 
         def score(crossing):
-            if number in (5, 6, 11, 12) and not (crossing.a == crossing.b == 0):
-                return math.inf
-            if number not in (5, 6, 11, 12) and {crossing.a, crossing.b} != {0, 1}:
+            if (crossing.a, crossing.b) != anchor.tracks:
                 return math.inf
             p = reference.railways[crossing.a].center(crossing.ua)
             return (p.x - x) ** 2 + (p.z - z) ** 2
@@ -231,8 +207,8 @@ def feasible_bands(path, reference, samples=4096, margin=None):
                 for x, z in (part.coords[0], part.coords[-1]):
                     depth = a.y + (b.y - a.y) * line.project(Point(x, z)) / line.length
                     if getattr(path, "in_twist", lambda _: False)(s):
-                        lower.append(depth - residual_high - 0.18)
-                        upper.append(depth - residual_low + 0.18)
+                        lower.append(depth - residual_high - member_margin)
+                        upper.append(depth - residual_low + member_margin)
                         continue
                     lateral = (
                         (x - frame.origin.x) * frame.across.x
@@ -245,8 +221,10 @@ def feasible_bands(path, reference, samples=4096, margin=None):
                         if abs(lateral) >= path.water_width_at(s) / 2
                         else 0.0
                     )
-                    lower.append(depth - residual - quay - 0.18)
-                    upper.append(depth - residual + (quay if len(faces) == 2 else 0) + 0.18)
+                    lower.append(depth - residual - quay - member_margin)
+                    upper.append(
+                        depth - residual + (quay if len(faces) == 2 else 0) + member_margin
+                    )
             if lower:
                 forbidden.append((min(lower), max(upper)))
         merged = merge_intervals(forbidden)
@@ -259,15 +237,17 @@ def feasible_bands(path, reference, samples=4096, margin=None):
         if cursor < arena:
             intervals.append((cursor, arena))
         mode = next(
-            (stop.mode for stop in ITINERARY if in_window(i / samples, stop.start, stop.end)), None
+            (stop.mode for stop in itinerary if in_window(i / samples, stop.start, stop.end)), None
         )
+        if merged and mode == "outside":
+            intervals = [intervals[0], intervals[-1]] if len(intervals) > 1 else intervals
         if merged and mode == "over":
             intervals = intervals[-1:]
         elif merged and mode == "under":
             intervals = intervals[:1]
         elif surface_layers >= 2 and mode == "middle":
             intervals = [p for p in intervals if p[0] > -arena + 1 and p[1] < arena - 1]
-        for stop in ITINERARY:
+        for stop in itinerary:
             if stop.mode == "middle" and in_window(i / samples, stop.start, stop.end):
                 low, high = middle_limits[stop.number]
                 low = low - residual_low + margin
@@ -348,6 +328,6 @@ def solve_middle_depth(path, reference, samples=4096):
         "multiple_layer_samples": int(sum(n >= 2 for n in layers)),
         "itinerary": [
             {"stop": s.number, "phase": s.phase, "mode": s.mode, "description": s.description}
-            for s in ITINERARY
+            for s in getattr(path, "crossing_rules", ORIGINAL_CROSSINGS).stops
         ],
     }

@@ -68,6 +68,9 @@
     "boat_outside": true,
     "boat_phase": 0.918,
     "boat_from_below": true,
-    "head_pools": false
+    "head_pools": false,
+    "level_lock_phases": [
+      0.067
+    ]
   }
 }

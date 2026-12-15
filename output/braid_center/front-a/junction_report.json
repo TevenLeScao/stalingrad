@@ -1,0 +1,224 @@
+{
+  "checks_passed": true,
+  "top_to_bottom": [
+    "B-return-left",
+    "A-small-center",
+    "A-wide-center",
+    "B-main-upper",
+    "B-main-lower",
+    "B-return-right",
+    "A-wide-before",
+    "A-wide-after",
+    "A-small-before",
+    "A-small-after"
+  ],
+  "three_way_groups": [
+    {
+      "name": "left",
+      "top_to_bottom": [
+        "B-return-left",
+        "A-wide-center",
+        "B-main-lower",
+        "A-wide-after"
+      ]
+    },
+    {
+      "name": "right",
+      "top_to_bottom": [
+        "A-wide-center",
+        "B-main-upper",
+        "B-return-right",
+        "A-wide-before"
+      ]
+    },
+    {
+      "name": "underside-reach",
+      "top_to_bottom": [
+        "A-wide-center",
+        "A-wide-before",
+        "A-wide-after"
+      ]
+    },
+    {
+      "name": "topside-reach",
+      "top_to_bottom": [
+        "A-small-center",
+        "A-small-before",
+        "A-small-after"
+      ]
+    }
+  ],
+  "crossings": [
+    {
+      "tracks": [
+        0,
+        0
+      ],
+      "parameters": [
+        0.32233895358471804,
+        0.8172365122703993
+      ],
+      "gap": 160.0
+    },
+    {
+      "tracks": [
+        0,
+        1
+      ],
+      "parameters": [
+        0.3264870329749543,
+        0.24855710738547732
+      ],
+      "gap": 79.99999999999997
+    },
+    {
+      "tracks": [
+        0,
+        1
+      ],
+      "parameters": [
+        0.341898391180495,
+        0.27680192878950405
+      ],
+      "gap": 79.99999999999997
+    },
+    {
+      "tracks": [
+        0,
+        1
+      ],
+      "parameters": [
+        0.3576178136528369,
+        0.18126059159716812
+      ],
+      "gap": 80.0
+    },
+    {
+      "tracks": [
+        0,
+        0
+      ],
+      "parameters": [
+        0.3628939611335068,
+        0.8630596048507647
+      ],
+      "gap": 79.99999999999994
+    },
+    {
+      "tracks": [
+        0,
+        1
+      ],
+      "parameters": [
+        0.36813623007530694,
+        0.6813171379911719
+      ],
+      "gap": 160.0
+    },
+    {
+      "tracks": [
+        0,
+        1
+      ],
+      "parameters": [
+        0.38388007124555773,
+        0.776761631017605
+      ],
+      "gap": 560.0
+    },
+    {
+      "tracks": [
+        0,
+        1
+      ],
+      "parameters": [
+        0.3993726202881273,
+        0.7487686395504534
+      ],
+      "gap": 560.0
+    },
+    {
+      "tracks": [
+        0,
+        0
+      ],
+      "parameters": [
+        0.40351098583733525,
+        0.9086142080842861
+      ],
+      "gap": 160.0
+    },
+    {
+      "tracks": [
+        0,
+        1
+      ],
+      "parameters": [
+        0.8579016087062399,
+        0.1782458756181744
+      ],
+      "gap": 160.0
+    },
+    {
+      "tracks": [
+        0,
+        1
+      ],
+      "parameters": [
+        0.868166336691353,
+        0.6782900554011465
+      ],
+      "gap": 239.99999999999991
+    },
+    {
+      "tracks": [
+        1,
+        1
+      ],
+      "parameters": [
+        0.15454787521664373,
+        0.8181584253831432
+      ],
+      "gap": 240.0
+    },
+    {
+      "tracks": [
+        1,
+        1
+      ],
+      "parameters": [
+        0.19681161434462438,
+        0.29750680517329814
+      ],
+      "gap": 160.00000000000003
+    },
+    {
+      "tracks": [
+        1,
+        1
+      ],
+      "parameters": [
+        0.3181042940416553,
+        0.6546835059606714
+      ],
+      "gap": 80.0
+    },
+    {
+      "tracks": [
+        1,
+        1
+      ],
+      "parameters": [
+        0.6968384173920329,
+        0.7975835256555959
+      ],
+      "gap": 320.0
+    }
+  ],
+  "coverage": {
+    "checks_passed": true,
+    "registered_crossings": 15,
+    "outside_crossings": 14,
+    "connections": 6
+  }
+}

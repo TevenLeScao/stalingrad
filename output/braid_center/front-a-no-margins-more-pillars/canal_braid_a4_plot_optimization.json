@@ -1,0 +1,60 @@
+{
+  "source_file": "/Users/teven/art/Stalingrad/output/braid_center/front-a-no-margins-more-pillars/canal_braid_a4_plot.svg",
+  "optimized_file": "/Users/teven/art/Stalingrad/output/braid_center/front-a-no-margins-more-pillars/canal_braid_a4_plot_optimized.svg",
+  "source_sha256": "557ce60725b3334dda58d34e78b06ea062ad622277be40eb78a27a809e730b26",
+  "source_unchanged": true,
+  "method": "Rotate closed-loop starts and refine reversible path order using a cost based on the square root of pen-up distance, then select the faster result with AxiDraw preview. Preserve every straight segment and its multiplicity.",
+  "exact_segments_preserved": true,
+  "source": {
+    "paths": 1844,
+    "segments": 10153,
+    "drawn_mm": 17487.857533830113,
+    "pen_up_mm": 2625.702539990063,
+    "simulation": {
+      "file": "/Users/teven/art/Stalingrad/output/braid_center/front-a-no-margins-more-pillars/canal_braid_a4_plot.svg",
+      "time_seconds": 1305.619,
+      "minutes": 21.760316666666665,
+      "pen_down_m": 17.48925745202273,
+      "pen_up_m": 2.625926115085637,
+      "pen_lifts": 1844,
+      "errors": 0
+    }
+  },
+  "optimized": {
+    "paths": 1844,
+    "segments": 10153,
+    "drawn_mm": 17487.857533830113,
+    "pen_up_mm": 2566.443543620139,
+    "simulation": {
+      "file": "/Users/teven/art/Stalingrad/output/braid_center/front-a-no-margins-more-pillars/canal_braid_a4_plot_optimized.svg",
+      "time_seconds": 1297.418,
+      "minutes": 21.62363333333333,
+      "pen_down_m": 17.489308695668722,
+      "pen_up_m": 2.566675312849629,
+      "pen_lifts": 1844,
+      "errors": 0
+    }
+  },
+  "saved_seconds": 8.201000000000022,
+  "saved_pen_up_mm": 59.25899636992426,
+  "settings": {
+    "driver": "AxiDraw Python API 3.9.6",
+    "preview": true,
+    "model": 2,
+    "paper_mm": [
+      297,
+      210
+    ],
+    "pen_width_mm": 0.3,
+    "speed_pendown": 25,
+    "speed_penup": 75,
+    "accel": 75,
+    "reordering": 4,
+    "resolution": 1,
+    "pen_pos_up": 60,
+    "pen_pos_down": 30,
+    "pen_rate_raise": 75,
+    "pen_rate_lower": 50
+  },
+  "note": "The input was already optimized; further gains are modest. Use strict file order (reordering=4) to preserve intentional gaps. Timing is a simulation; no hardware was operated."
+}

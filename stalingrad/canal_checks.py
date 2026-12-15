@@ -150,12 +150,12 @@ def audit_canal(mesh, camera):
             )
     if any(kind.startswith("paired head basins") for kind in report["features"]):
         basins = getattr(mesh, "head_basins", [])
-        require(len(basins) == 2, "The Rotonde head requires both side basins")
+        require(len(basins) == 2, "The canal head requires both side basins")
         require(
             all(abs(a[0] + b[0]) < 1e-9 and abs(a[1] - b[1]) < 1e-9 for a, b in zip(*basins)),
-            "Rotonde-side basins must form a mirrored pair",
+            "Canal-head basins must form a mirrored pair",
         )
-        report["Rotonde_side_basins"] = 2
+        report["canal_head_basins"] = 2
     if report["canal_faces"] == 2:
         mirrored = 0
         for name, upper in mesh.boundaries.items():
@@ -258,9 +258,12 @@ def audit_visible_banks(svg, renderer, view, page, canal, minimum=0.55):
         for point in primitive.points:
             x, y, d = view.camera.project(point)
             projected.append((x, y, d + 0.045))
-        for a, b in zip(projected, projected[1:]):
-            for segment in solver.segment(a, b):
-                expected.append(LineString([projection.to_page(x, y) for x, y in segment]))
+        visibility = getattr(renderer, "bridge_visibility", None)
+        for index, (a, b) in enumerate(zip(projected, projected[1:])):
+            pieces = visibility.clip(primitive, index, a, b) if visibility else [(a, b)]
+            for start, end in pieces:
+                for segment in solver.segment(start, end):
+                    expected.append(LineString([projection.to_page(x, y) for x, y in segment]))
         actual = exported.get(primitive.owner, [])
         visible_length = sum(line.length for line in expected)
         if not actual and visible_length < minimum:

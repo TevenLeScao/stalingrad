@@ -1,0 +1,31 @@
+{
+  "checks_passed": true,
+  "painted_overlap": {
+    "B-return-left": 0,
+    "B-main-upper": 0.0,
+    "B-main-lower": 0.0,
+    "B-return-right": 0.0,
+    "A-wide-before": 0.0,
+    "A-wide-center": 0.0,
+    "A-wide-after": 0.0,
+    "A-small-before": 0.0,
+    "A-small-center": 0.0,
+    "A-small-after": 0.0,
+    "connection B-main-lower to B-return-left": 0,
+    "connection B-main-upper to B-return-right": 0.0
+  },
+  "named_paths": {
+    "B-return-left": 88,
+    "B-main-upper": 52,
+    "B-main-lower": 56,
+    "B-return-right": 89,
+    "A-wide-before": 26,
+    "A-wide-center": 15,
+    "A-wide-after": 35,
+    "A-small-before": 44,
+    "A-small-center": 81,
+    "A-small-after": 54,
+    "connection B-main-lower to B-return-left": 14,
+    "connection B-main-upper to B-return-right": 18
+  }
+}

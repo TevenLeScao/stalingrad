@@ -1,0 +1,19 @@
+{
+  "checks_passed": true,
+  "scope": "Complete central foreground A deck versus rear A arches, braces and girders",
+  "foreground_faces": 608,
+  "rear_segments_checked": 1174,
+  "minimum_rear_structure_clearance": 64.45562989222196,
+  "conflicts": [],
+  "worst_conflict": null,
+  "carrier_corrections": [],
+  "whole_bridge": {
+    "checks_passed": true,
+    "definition": "The complete upper deck-and-arch assembly covers all lower assembly ink",
+    "passage_layers": 21,
+    "geometry_points_checked": 227179,
+    "minimum_clearance": 56.62675138650631,
+    "conflicts": [],
+    "worst_conflict": null
+  }
+}

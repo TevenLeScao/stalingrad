@@ -6,7 +6,7 @@ from shapely.geometry import LineString
 
 from stalingrad.geometry import Camera, Mesh, Vec3
 from stalingrad.metro_meshes import RibbonMesh
-from stalingrad.metro_rendering import SparseMetroRenderer
+from stalingrad.metro_rendering import SparseMetroRenderer, close_shaft_ends
 from stalingrad.plotter import HiddenLineSolver
 from stalingrad.ribbon_geometry import RibbonFrame
 from stalingrad.support_geometry import add_support_pair
@@ -21,6 +21,12 @@ class StraightTrack:
 
 
 class SupportVisibilityTests(unittest.TestCase):
+    def test_open_deck_end_of_a_shaft_is_closed_once(self):
+        lines = [LineString(((0, 0), (0, 8))), LineString(((1, 0), (1, 8)))]
+        closures = close_shaft_ends(lines, [(0.5, 0)])
+        self.assertEqual([sorted(line.coords) for line in closures], [[(0, 8), (1, 8)]])
+        self.assertEqual(close_shaft_ends(lines + [LineString(((-1, 8), (2, 8)))], [(0.5, 0)]), [])
+
     def test_crossbar_is_hidden_above_the_deck_and_visible_from_below(self):
         track = StraightTrack()
         support = RibbonMesh("METRO", 0, 1, 1.8, False)

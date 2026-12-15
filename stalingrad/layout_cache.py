@@ -16,7 +16,15 @@ def layout_key(railways, parameters):
         digest.update(railway.depth_profile.tobytes())
         digest.update(
             json.dumps(
-                [railway.width, railway.metro_side, railway.snapshot_u, railway.roll_controls]
+                [
+                    railway.width,
+                    railway.metro_side,
+                    railway.snapshot_u,
+                    railway.roll_controls,
+                    getattr(railway, "plan_origin", (1074.0, 980.0)),
+                    getattr(railway, "plan_scale", 0.1),
+                    getattr(railway, "plan_y_direction", -1),
+                ]
             ).encode()
         )
     # Hash the actual implementation as well: changing an algorithm must not

@@ -6,6 +6,7 @@ from collections import defaultdict
 from .geometry import Vec3
 from .knotting import KnottingError, audit_knotting
 from .metro_meshes import RibbonMesh, TrainMesh
+from .orbit_paths import reference_crossings
 from .three_body_phase import TimedThreeBodyOrbit, shared_snapshot
 from .train_geometry import coach_boxes_overlap
 
@@ -48,7 +49,7 @@ def check_closed_shell(faces):
         )
 
 
-def audit_system(railways, meshes):
+def audit_system(railways, meshes, *, anchor_targets=None, require_weaving=True):
     report = {
         "loops": len(railways),
         "checks_passed": True,
@@ -66,19 +67,34 @@ def audit_system(railways, meshes):
         "lateral_truss_rows": 0,
         "closed_frame_period": "one circuit",
     }
-    snapshot = shared_snapshot()
-    timed = TimedThreeBodyOrbit()
-    positions = timed.positions(snapshot["time"])
-    try:
-        weaving = audit_knotting(railways)
-    except KnottingError as error:
-        raise InvariantViolation(str(error)) from error
-    report["knotting_closed_returns_checked"] = weaving["closed_returns_checked"]
-    report["uniformly_layered_lobes"] = weaving["uniformly_layered_lobes"]
-    report["minimum_crossing_clearance"] = weaving["minimum_crossing_clearance"]
+    nc1 = anchor_targets is None
+    if nc1:
+        snapshot = shared_snapshot()
+        positions = TimedThreeBodyOrbit().positions(snapshot["time"])
+        anchor_targets = tuple(
+            Vec3(float(x), 0, float(z)) for x, z in positions * snapshot["image_scale"] / 10
+        )
+    require(len(anchor_targets) == len(railways), "Anchor targets must match the body count")
+    if require_weaving:
+        try:
+            weaving = audit_knotting(railways)
+        except KnottingError as error:
+            raise InvariantViolation(str(error)) from error
+        report["knotting_closed_returns_checked"] = weaving["closed_returns_checked"]
+        report["uniformly_layered_lobes"] = weaving["uniformly_layered_lobes"]
+        report["minimum_crossing_clearance"] = weaving["minimum_crossing_clearance"]
+    else:
+        crossings = reference_crossings([path.guide for path in railways])
+        clearances = [
+            abs(railways[c.a].center(c.ua).y - railways[c.b].center(c.ub).y) for c in crossings
+        ]
+        require(all(v >= 9.99 for v in clearances), "Crossing has insufficient depth clearance")
+        report["minimum_crossing_clearance"] = round(min(clearances), 9) if clearances else None
+    report["weaving_required"] = require_weaving
+    report["max_anchor_error"] = 0.0
     require(
-        sorted(r.snapshot_body for r in railways) == [0, 1, 2],
-        "NC.1 bodies are not assigned once each",
+        sorted(r.snapshot_body for r in railways) == list(range(len(railways))),
+        "Trajectory bodies are not assigned once each",
     )
     for r in railways:
         a, b = r.frame(0), r.frame(r.length)
@@ -89,10 +105,12 @@ def audit_system(railways, meshes):
                 "Architecture frame changes face at the loop seam",
             )
         anchor = r.center(r.snapshot_u)
-        target = positions[r.snapshot_body] * snapshot["image_scale"] / 10
-        error = math.hypot(anchor.x - target[0], anchor.z - target[1])
-        report["max_nc1_anchor_error"] = max(report["max_nc1_anchor_error"], error)
-        require(error < 1e-7, "Metro anchor no longer matches the shared NC.1 phase")
+        target = anchor_targets[r.snapshot_body]
+        error = math.hypot(anchor.x - target.x, anchor.z - target.z)
+        report["max_anchor_error"] = max(report["max_anchor_error"], error)
+        if nc1:
+            report["max_nc1_anchor_error"] = max(report["max_nc1_anchor_error"], error)
+        require(error < 1e-7, "Metro anchor no longer matches the shared trajectory phase")
         n = max(512, math.ceil(r.spatial_length / 0.25))
         previous = r.spatial_frame(0)
         for i in range(1, n + 1):
@@ -179,7 +197,8 @@ def audit_system(railways, meshes):
                 for post in posts:
                     require(post.two_sided, "Open truss post is incorrectly back-face culled")
                     require(
-                        distance(post.side_facing[0], p.side_facing[0]) < 1e-8,
+                        distance(post.side_facing[0], r.frame(post.stations[0]).across * p.panel[1])
+                        < 1e-8,
                         "Arch and post use different visibility rules",
                     )
                     require(
@@ -257,6 +276,7 @@ def audit_system(railways, meshes):
                 )
                 report["max_coupling_length"] = max(report["max_coupling_length"], length)
     for name in (
+        "max_anchor_error",
         "max_frame_step_degrees",
         "max_wheel_contact_error",
         "max_coupling_length",

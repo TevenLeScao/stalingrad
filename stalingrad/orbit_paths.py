@@ -81,6 +81,7 @@ def lift_profiles(
     promote_knotting=True,
     anchor_parameters=None,
     return_report=False,
+    coordinate_scale=0.1,
 ):
     u = np.arange(samples) / samples
     profiles = [
@@ -114,14 +115,22 @@ def lift_profiles(
     if promote_knotting:
         baseline = [p.copy() for p in profiles]
         lengths = [
-            float(np.linalg.norm(np.diff(np.vstack((g, g[0])), axis=0), axis=1).sum() / 10)
+            float(
+                np.linalg.norm(np.diff(np.vstack((g, g[0])), axis=0), axis=1).sum()
+                * coordinate_scale
+            )
             for g in guides
         ]
-        locations = [catmull(guides[c.a], c.ua) / 10 for c in crossings]
+        locations = [catmull(guides[c.a], c.ua) * coordinate_scale for c in crossings]
         costs = []
         for i, c in enumerate(crossings):
             distance = min(
-                float(np.linalg.norm(locations[i] - p)) for j, p in enumerate(locations) if i != j
+                (
+                    float(np.linalg.norm(locations[i] - p))
+                    for j, p in enumerate(locations)
+                    if i != j
+                ),
+                default=1000.0,
             )
             if anchor_parameters is None:
                 train_distance = 1000
@@ -226,13 +235,18 @@ class OrbitRailway:
     ink_roll_angle: float = 0.0
     ink_roll_region: tuple[float, float] = ()
     ink_roll_train_fade: float = 18.0
+    plan_origin: tuple[float, float] = (1074.0, 980.0)
+    plan_scale: float = 0.1
+    plan_y_direction: int = -1
     _stations: list[float] = field(init=False, repr=False)
     _spatial_stations: list[float] = field(init=False, repr=False)
     _across: np.ndarray = field(init=False, repr=False)
 
     def __post_init__(self):
-        if self.width <= 0:
-            raise ValueError("railway width must be positive")
+        if not all(math.isfinite(v) and v > 0 for v in (self.width, self.plan_scale)):
+            raise ValueError("Railway width and coordinate scale must be positive and finite")
+        if self.plan_y_direction not in (-1, 1):
+            raise ValueError("Plan y direction must be +1 or -1")
         self._stations = [0.0]
         self._spatial_stations = [0.0]
         previous = self.center(0)
@@ -353,12 +367,20 @@ class OrbitRailway:
     def center(self, u):
         x, y = catmull(self.guide, u)
         depth = float(catmull(self.depth_profile, u))
-        return Vec3((float(x) - 1074) / 10, depth, (980 - float(y)) / 10)
+        return Vec3(
+            (float(x) - self.plan_origin[0]) / (1 / self.plan_scale),
+            depth,
+            self.plan_y_direction * (float(y) - self.plan_origin[1]) / (1 / self.plan_scale),
+        )
 
     def _tangent(self, u):
         dx, dy = catmull(self.guide, u, 1)
         depth = float(catmull(self.depth_profile, u, 1))
-        return Vec3(float(dx) / 10, depth, -float(dy) / 10).unit()
+        return Vec3(
+            float(dx) / (1 / self.plan_scale),
+            depth,
+            self.plan_y_direction * float(dy) / (1 / self.plan_scale),
+        ).unit()
 
     def _legacy_across(self, u):
         tangent = self._tangent(u)

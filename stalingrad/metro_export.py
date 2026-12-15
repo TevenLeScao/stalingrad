@@ -52,7 +52,9 @@ def validate_plot(path, *, min_fragment=0.55):
     return root
 
 
-def export_scene(scene, output, *, preview_width=2200):
+def export_scene(scene, output, *, preview_width=2200, name="three_body_metro_a4"):
+    if not name or Path(name).name != name or name in (".", ".."):
+        raise ValueError("Export name must be a nonempty filename stem")
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     start = time.perf_counter()
@@ -62,7 +64,7 @@ def export_scene(scene, output, *, preview_width=2200):
     )
     with tempfile.TemporaryDirectory(dir=output, prefix=".render-") as directory:
         stage = Path(directory)
-        svg = stage / "three_body_metro_a4.svg"
+        svg = stage / f"{name}.svg"
         renderer.single(svg, scene.view, width=scene.page.width, height=scene.page.height)
         validate_plot(svg, min_fragment=minimum)
         preview = render_preview(svg, preview_width) if preview_width is not None else None
@@ -84,5 +86,5 @@ def export_scene(scene, output, *, preview_width=2200):
             if name not in reports:
                 (output / f"{name}.json").unlink(missing_ok=True)
         if preview is None:
-            (output / "three_body_metro_a4.png").unlink(missing_ok=True)
+            (output / f"{name}.png").unlink(missing_ok=True)
     return output / svg.name, statistics

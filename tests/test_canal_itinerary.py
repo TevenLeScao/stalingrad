@@ -11,6 +11,7 @@ from stalingrad.canal_details import Barge, Chart, LockChamber
 from stalingrad.canal_geometry import CanalMesh, CanalPath, CanalRibbon
 from stalingrad.canal_itinerary import ITINERARY, MiddleCanalPath
 from stalingrad.canal_layout import CanalLayout
+from stalingrad.canal_placements import OUTER_AND_CENTRAL_PROFILE
 from stalingrad.canal_profile import CanalDetailOptions, CanalProfile
 from stalingrad.canal_scene import assemble_canal
 from stalingrad.geometry import Camera, Mesh, Vec3
@@ -42,6 +43,8 @@ class CanalItineraryTests(unittest.TestCase):
             CanalDetailOptions(lock_phases=(0.2, 0.2))
         with self.assertRaises(ValueError):
             CanalDetailOptions(lock_lean=float("inf"))
+        with self.assertRaises(ValueError):
+            CanalDetailOptions(level_lock_phases=(0.2,))
 
     def test_flat_corridors_use_the_narrower_outer_loop_width(self):
         source = Circle(radius=80)
@@ -118,6 +121,11 @@ class CanalItineraryTests(unittest.TestCase):
         self.assertEqual(ITINERARY[1].mode, "over")
         self.assertEqual(ITINERARY[5].mode, "under")
         self.assertLess(ITINERARY[4].end, ITINERARY[5].start)
+
+    def test_crossing_twelve_reverses_the_order_at_its_opposite_crossing(self):
+        self.assertEqual(ITINERARY[5].mode, "under")
+        self.assertEqual(ITINERARY[11].mode, "over")
+        self.assertAlmostEqual(ITINERARY[11].phase - ITINERARY[5].phase, 0.5, delta=0.002)
 
     def test_banking_transitions_are_periodic_and_join_smoothly(self):
         canal = MiddleCanalPath(Circle(radius=80), samples=512)
@@ -281,6 +289,72 @@ class CanalItineraryTests(unittest.TestCase):
         for rail in handrails:
             projected = LineString([camera.project(point)[:2] for point in rail.points])
             self.assertGreater(projected.convex_hull.area, 0.5)
+
+    def test_both_banked_locks_have_centered_walls_inside_the_water(self):
+        path = MiddleCanalPath(Circle(radius=80), samples=256, profile=OUTER_AND_CENTRAL_PROFILE)
+        layout = CanalLayout(head=0, head_scale=1, head_side=1, swim=140, anchor=300)
+        stations = [phase * path.length for phase in path.lock_phases]
+        mesh = assemble_canal(path, layout, lock_stations=stations, head_pools=False)
+        camera = Camera(90, 0)
+        for face in ("", "underside "):
+            for number in (1, 2):
+                owner = f"{mesh.owner} / {face}lock chamber {number} stone wall edges"
+                edges = [p for p in mesh.primitives if p.owner == owner]
+                self.assertEqual(len(edges), 8)
+                for left, right in zip(edges[:4], edges[4:]):
+                    for a, b, station in zip(left.points, right.points, left.canal_stations):
+                        frame = path.frame(station)
+                        middle = (a + b) * 0.5
+                        self.assertLess(
+                            math.hypot(middle.x - frame.origin.x, middle.z - frame.origin.z), 1e-8
+                        )
+                        width = path.water_width_at(station)
+                        bank = path.point(station, width / 2)
+                        extent = math.hypot(bank.x - frame.origin.x, bank.z - frame.origin.z)
+                        for wall in (a, b):
+                            self.assertLess(
+                                math.hypot(wall.x - frame.origin.x, wall.z - frame.origin.z), extent
+                            )
+        rails = [p for p in mesh.primitives if "footbridge handrail" in p.owner]
+        self.assertTrue(rails)
+        for rail in rails:
+            projected = LineString([camera.project(point)[:2] for point in rail.points])
+            self.assertGreater(projected.convex_hull.area, 0.5)
+
+    def test_leveling_the_upper_lock_keeps_the_lower_lock_and_equal_gate_heights(self):
+        path = MiddleCanalPath(Circle(radius=80), samples=256, profile=OUTER_AND_CENTRAL_PROFILE)
+        layout = CanalLayout(head=0, head_scale=1, head_side=1, swim=140, anchor=300)
+        stations = [phase * path.length for phase in path.lock_phases]
+        before = assemble_canal(path, layout, lock_stations=stations, head_pools=False)
+        after = assemble_canal(
+            path,
+            layout,
+            lock_stations=stations,
+            level_lock_stations=(stations[0],),
+            head_pools=False,
+        )
+        old_lower = [p for p in before.primitives if "lock chamber 2" in p.owner]
+        new_lower = [p for p in after.primitives if "lock chamber 2" in p.owner]
+        self.assertTrue(old_lower)
+        self.assertEqual(
+            [(p.owner, p.points) for p in old_lower], [(p.owner, p.points) for p in new_lower]
+        )
+        for face in ("", "underside "):
+            owner = f"{after.owner} / {face}lock chamber 1 mitre gates top"
+            leaves = [p for p in after.primitives if p.owner == owner and not p.fill]
+            original = [p for p in before.primitives if p.owner == owner and not p.fill]
+            self.assertEqual(len(leaves), 4)
+            self.assertGreater(
+                max(
+                    abs(a.y - b.y)
+                    for left, right in zip(original[::2], original[1::2])
+                    for a, b in zip(left.points, right.points)
+                ),
+                0.1,
+            )
+            for left, right in zip(leaves[::2], leaves[1::2]):
+                for a, b in zip(left.points, right.points):
+                    self.assertAlmostEqual(a.y, b.y)
 
 
 if __name__ == "__main__":
