@@ -12,18 +12,8 @@ from .ribbon_geometry import RibbonFrame
 
 @dataclass(frozen=True)
 class CanalLayout:
-    head: float
-    head_side: int
-    head_scale: float
     swim: float
     anchor: float
-
-    def inward_side(self, path):
-        frame = path.frame(self.head)
-        near = [path.frame(self.head + offset).origin for offset in (-18, 18)]
-        toward = (near[0] + near[1]) * 0.5 - frame.origin
-        value = frame.across.dot(Vec3(toward.x, 0, toward.z))
-        return self.head_side if abs(value) < 1e-8 else (1 if value > 0 else -1)
 
     def exterior_boat_frame(self, path, scale, *, station=None, from_below=False):
         return exterior_boat_frame(
@@ -73,11 +63,6 @@ def detail_layout(path, reference, index):
             key=lambda s: path.frame(s).origin.z,
         )
     )
-    f = path.frame(head)
-    near = [path.frame(head + t).origin for t in (-18, 18)]
-    toward = (near[0] + near[1]) * 0.5 - f.origin
-    side = 1 if f.across.dot(Vec3(toward.x, 0, toward.z)) > 0 else -1
-    head_scale = min(1.0, max(0.55, 1 / max(path.curvature_at(head), 1e-8) / 22))
     used = [(head, 20), (anchor, 10)]
 
     def choose(extent, target=None):
@@ -109,4 +94,4 @@ def detail_layout(path, reference, index):
 
     targets = ((-65, 5), (7, -45), (65, -45))
     swim = choose(13, targets[index])
-    return CanalLayout(head, side, head_scale, swim, anchor)
+    return CanalLayout(swim, anchor)

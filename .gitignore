@@ -5,11 +5,10 @@ __pycache__/
 .cache/
 .ruff_cache/
 
-# Canal runtime data; accepted drawings and audit reports are versioned.
-output/canal_braid/**/draft/
-output/canal_braid/**/*.pkl
-output/canal_braid/**/iteration_report.json
-
-# Reversible previews and extension studies.
-output/experiments/
-output/three_body/draft/
+# Version only the single baseline drawing and its audit.
+output/*
+!output/front_a.svg
+!output/front_a_plot.svg
+!output/front_a.png
+!output/report.json
+!output/design.json

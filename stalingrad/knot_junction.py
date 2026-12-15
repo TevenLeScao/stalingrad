@@ -142,31 +142,6 @@ class KnotJunction:
         return 1 if self.rank(a) < self.rank(b) else -1
 
 
-STRANDS = (
-    KnotStrand("B-return-left", 1, 0.735, 0.835),
-    KnotStrand("B-main-upper", 1, 0.140, 0.215),
-    KnotStrand("B-main-lower", 1, 0.635, 0.715),
-    KnotStrand("B-return-right", 1, 0.235, 0.335),
-    KnotStrand("A-wide", 0, 0.315, 0.410),
-    KnotStrand("A-small", 0, 0.814, 0.920),
-)
-
-
-def central_knot(a_above_b=False):
-    b_order = tuple(s.name for s in STRANDS if s.track == 1)
-    order = ("A-wide",) + b_order + ("A-small",) if a_above_b else b_order + ("A-wide", "A-small")
-    left = ("B-return-left", "B-main-lower", "A-wide")
-    right = ("B-main-upper", "B-return-right", "A-wide")
-    groups = tuple(
-        ThreeWayGroup(name, tuple(sorted(names, key=order.index)), (link,))
-        for name, names, link in (
-            ("left-three-way", left, ("B-main-lower", "B-return-left")),
-            ("right-three-way", right, ("B-main-upper", "B-return-right")),
-        )
-    )
-    return KnotJunction(STRANDS, order, groups)
-
-
 def junction_depths(reference, junction, samples=2048):
     """Set whole strand bands together, with smooth original-depth approaches."""
     u = np.arange(samples) / samples

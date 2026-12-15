@@ -14,8 +14,7 @@ from pathlib import Path
 import numpy as np
 from shapely.geometry import LineString, box
 
-from .metro_export import validate_plot
-from .svg import SVG_HEADER, num, parse_polyline_path
+from .svg import SVG_HEADER, num, parse_polyline_path, validate_plot
 
 SVG = "{http://www.w3.org/2000/svg}"
 JOIN_TOLERANCE = 0.01

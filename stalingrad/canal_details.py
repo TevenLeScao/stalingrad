@@ -674,58 +674,6 @@ class Barge:
         mesh.landmarks["barge"] = chart.station
 
 
-class CanalHeadPools:
-    """Paired long side basins beside a round-ended sloping central apron.
-
-    Reference 3 defines the nose and the two flanking pavilion/pool strips. These
-    are the Canal-head reflecting basins, distinct from the summer bathing cells.
-    """
-
-    def build(self, mesh, chart):
-        mesh.landmarks["Canal-head paired basins"] = chart.station
-        mesh.head_basins = []
-        for side in (-1, 1):
-            outline = [
-                (side * 6.2, 24),
-                (side * 13.0, 24),
-                (side * 13.0, 8.0),
-                (side * 11.8, 6.8),
-                (side * 6.2, 6.8),
-            ]
-            mesh.head_basins.append(tuple(outline))
-            panel(mesh, "Canal-head reflecting basins", chart, outline, 0.10)
-            # Quiet water strokes, kept wholly in the two elongated side pools.
-            for y in np.arange(9, 23, 2.1):
-                stroke(
-                    mesh,
-                    "side-basin reflections",
-                    chart,
-                    [(side * 6.8, y, 0.13), (side * 8.5, y, 0.13)],
-                )
-                stroke(
-                    mesh,
-                    "side-basin reflections",
-                    chart,
-                    [(side * 10.1, y + 0.5, 0.13), (side * 12.0, y + 0.5, 0.13)],
-                )
-
-        nose = [(4.7 * math.cos(a), 8.0 - 1.8 * math.sin(a)) for a in np.linspace(0, math.pi, 25)]
-        apron = nose + [(-4.7, 25), (4.7, 25)]
-        panel(mesh, "round-ended central apron", chart, apron, 0.78)
-        # Eight broad stone ribs along the sloping water-facing nose.
-        lower = []
-        for a in np.linspace(0, math.pi, 9):
-            top = (4.7 * math.cos(a), 8.0 - 1.8 * math.sin(a), 0.78)
-            bottom = (5.4 * math.cos(a), 7.7 - 2.6 * math.sin(a), 0.12)
-            stroke(mesh, "apron sloping stone ribs", chart, [top, bottom])
-            lower.append(bottom)
-        stroke(mesh, "apron lower waterline", chart, lower)
-        for y in (13.5, 14.4, 15.3):
-            stroke(mesh, "Canal-head broad steps", chart, [(-4.2, y, 0.82), (4.2, y, 0.82)])
-
-        register(mesh, "paired head basins", chart, [(-16.5, 5), (16.5, 25)], "annex")
-
-
 def add_quay_furniture(mesh, path, stations, *, face=1):
     for station in stations:
         if path.quay_width_at(station) < 1.4:

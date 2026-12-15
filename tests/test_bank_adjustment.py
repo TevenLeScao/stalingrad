@@ -3,7 +3,7 @@
 import math
 import unittest
 
-from stalingrad.braid_geometry import BankAdjusted
+from stalingrad.carrier import BankAdjusted
 from stalingrad.geometry import Vec3
 from stalingrad.ribbon_geometry import RibbonFrame
 

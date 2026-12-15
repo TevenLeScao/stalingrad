@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from stalingrad.iteration_cache import module_dependencies, source_fingerprint
+from stalingrad.cache import module_dependencies, source_fingerprint
 
 
 class SourceDependencyTests(unittest.TestCase):

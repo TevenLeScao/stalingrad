@@ -4,19 +4,42 @@ import unittest
 from dataclasses import replace
 from types import SimpleNamespace
 
-from stalingrad.braid_design import center_a_under_b_whole_study
 from stalingrad.bridge_layers import WholeBridgeVisibility, audit_whole_bridge_layers
 from stalingrad.geometry import Camera, Mesh, Vec3
 from stalingrad.knot_junction import (
     KnotJunction,
     KnotStrand,
     ThreeWayGroup,
-    central_knot,
     junction_depths,
 )
 from stalingrad.orbit_paths import OrbitCrossing, catmull
 from stalingrad.projection import Projection
 from stalingrad.ribbon_geometry import RibbonFrame
+
+# A small synthetic fixture exercises layer-order invariants independently of the drawing.
+STRANDS = (
+    KnotStrand("B-return-left", 1, 0.735, 0.835),
+    KnotStrand("B-main-upper", 1, 0.140, 0.215),
+    KnotStrand("B-main-lower", 1, 0.635, 0.715),
+    KnotStrand("B-return-right", 1, 0.235, 0.335),
+    KnotStrand("A-wide", 0, 0.315, 0.410),
+    KnotStrand("A-small", 0, 0.814, 0.920),
+)
+
+
+def central_knot(a_above_b=False):
+    b_order = tuple(s.name for s in STRANDS if s.track == 1)
+    order = ("A-wide",) + b_order + ("A-small",) if a_above_b else b_order + ("A-wide", "A-small")
+    left = ("B-return-left", "B-main-lower", "A-wide")
+    right = ("B-main-upper", "B-return-right", "A-wide")
+    groups = tuple(
+        ThreeWayGroup(name, tuple(sorted(names, key=order.index)), (link,))
+        for name, names, link in (
+            ("left-three-way", left, ("B-main-lower", "B-return-left")),
+            ("right-three-way", right, ("B-main-upper", "B-return-right")),
+        )
+    )
+    return KnotJunction(STRANDS, order, groups)
 
 
 class JunctionRulesTests(unittest.TestCase):
@@ -64,7 +87,6 @@ class JunctionRulesTests(unittest.TestCase):
             self.assertGreater(upper, lower)
             self.assertAlmostEqual(upper - lower, knot.depth_spacing)
         self.assertEqual(float(catmull(shifts[0], 0.05)), 0)
-        self.assertEqual(center_a_under_b_whole_study().junction, knot)
 
 
 class ThreeWayVisibilityTests(unittest.TestCase):
@@ -217,7 +239,7 @@ class JunctionPreservationTests(unittest.TestCase):
         self.assertLess(ink.effective_crossing_gap(0.3, 2), ink.effective_crossing_gap(0.3, 1))
 
     def test_export_cache_distinguishes_named_junctions_with_identical_geometry(self):
-        from stalingrad.canal_output_cache import output_key
+        from stalingrad.output_cache import output_key
         from stalingrad.projection import Page
         from stalingrad.svg import View
 
@@ -253,7 +275,7 @@ class JunctionPreservationTests(unittest.TestCase):
     def test_attached_beam_axes_and_details_follow_their_parent_carrier(self):
         import numpy as np
 
-        from stalingrad.braid_geometry import lifted_reference
+        from stalingrad.carrier import lifted_reference
 
         class Track:
             def center(self, u):

@@ -1,0 +1,953 @@
+{
+  "reference_metro_audit": {
+    "checks_passed": true,
+    "scope": "Requested front-A order and full deck/arch separation",
+    "junction": {
+      "checks_passed": true,
+      "top_to_bottom": [
+        "B-return-left",
+        "A-small-center",
+        "A-wide-center",
+        "B-main-upper",
+        "B-main-lower",
+        "B-return-right",
+        "A-wide-before",
+        "A-wide-after",
+        "A-small-before",
+        "A-small-after"
+      ],
+      "three_way_groups": [
+        {
+          "name": "left",
+          "top_to_bottom": [
+            "B-return-left",
+            "A-wide-center",
+            "B-main-lower",
+            "A-wide-after"
+          ]
+        },
+        {
+          "name": "right",
+          "top_to_bottom": [
+            "A-wide-center",
+            "B-main-upper",
+            "B-return-right",
+            "A-wide-before"
+          ]
+        },
+        {
+          "name": "underside-reach",
+          "top_to_bottom": [
+            "A-wide-center",
+            "A-wide-before",
+            "A-wide-after"
+          ]
+        },
+        {
+          "name": "topside-reach",
+          "top_to_bottom": [
+            "A-small-center",
+            "A-small-before",
+            "A-small-after"
+          ]
+        }
+      ],
+      "crossings": [
+        {
+          "tracks": [
+            0,
+            0
+          ],
+          "parameters": [
+            0.32233895358471804,
+            0.8172365122703993
+          ],
+          "gap": 160.0
+        },
+        {
+          "tracks": [
+            0,
+            1
+          ],
+          "parameters": [
+            0.3264870329749543,
+            0.24855710738547732
+          ],
+          "gap": 79.99999999999997
+        },
+        {
+          "tracks": [
+            0,
+            1
+          ],
+          "parameters": [
+            0.341898391180495,
+            0.27680192878950405
+          ],
+          "gap": 79.99999999999997
+        },
+        {
+          "tracks": [
+            0,
+            1
+          ],
+          "parameters": [
+            0.3576178136528369,
+            0.18126059159716812
+          ],
+          "gap": 80.0
+        },
+        {
+          "tracks": [
+            0,
+            0
+          ],
+          "parameters": [
+            0.3628939611335068,
+            0.8630596048507647
+          ],
+          "gap": 79.99999999999994
+        },
+        {
+          "tracks": [
+            0,
+            1
+          ],
+          "parameters": [
+            0.36813623007530694,
+            0.6813171379911719
+          ],
+          "gap": 160.0
+        },
+        {
+          "tracks": [
+            0,
+            1
+          ],
+          "parameters": [
+            0.38388007124555773,
+            0.776761631017605
+          ],
+          "gap": 560.0
+        },
+        {
+          "tracks": [
+            0,
+            1
+          ],
+          "parameters": [
+            0.3993726202881273,
+            0.7487686395504534
+          ],
+          "gap": 560.0
+        },
+        {
+          "tracks": [
+            0,
+            0
+          ],
+          "parameters": [
+            0.40351098583733525,
+            0.9086142080842861
+          ],
+          "gap": 160.0
+        },
+        {
+          "tracks": [
+            0,
+            1
+          ],
+          "parameters": [
+            0.8579016087062399,
+            0.1782458756181744
+          ],
+          "gap": 160.0
+        },
+        {
+          "tracks": [
+            0,
+            1
+          ],
+          "parameters": [
+            0.868166336691353,
+            0.6782900554011465
+          ],
+          "gap": 239.99999999999991
+        },
+        {
+          "tracks": [
+            1,
+            1
+          ],
+          "parameters": [
+            0.15454787521664373,
+            0.8181584253831432
+          ],
+          "gap": 240.0
+        },
+        {
+          "tracks": [
+            1,
+            1
+          ],
+          "parameters": [
+            0.19681161434462438,
+            0.29750680517329814
+          ],
+          "gap": 160.00000000000003
+        },
+        {
+          "tracks": [
+            1,
+            1
+          ],
+          "parameters": [
+            0.3181042940416553,
+            0.6546835059606714
+          ],
+          "gap": 80.0
+        },
+        {
+          "tracks": [
+            1,
+            1
+          ],
+          "parameters": [
+            0.6968384173920329,
+            0.7975835256555959
+          ],
+          "gap": 320.0
+        }
+      ],
+      "coverage": {
+        "checks_passed": true,
+        "registered_crossings": 15,
+        "outside_crossings": 14,
+        "connections": 6
+      }
+    },
+    "shell": {
+      "checks_passed": true,
+      "definition": "The complete upper deck-and-arch assembly covers all lower assembly ink",
+      "passage_layers": 57,
+      "geometry_points_checked": 171270,
+      "minimum_clearance": 56.62675138650631,
+      "conflicts": [],
+      "worst_conflict": null
+    }
+  },
+  "canal_geometry_report": {
+    "checks_passed": true,
+    "closed_bank_curves": 10,
+    "max_seam_error": 1.7404671430534633e-14,
+    "minimum_water_width": 5.276905493574593,
+    "minimum_quay_width": 1.5191091572411701,
+    "maximum_inner_bend_fraction": 0.5558853686053504,
+    "features": {
+      "swimmer": 6,
+      "pool ladder": 3,
+      "bathing enclosure": 1,
+      "lock gate pair": 4,
+      "lock chamber": 2,
+      "barge": 1
+    },
+    "max_bank_seam_tangent_degrees": 0.17365720091284367,
+    "canal_faces": 2,
+    "mirrored_quay_boundaries": 4,
+    "twists": [
+      {
+        "start": 0.29,
+        "end": 0.5469999999999999,
+        "turns": -0.5,
+        "degrees": -180.0
+      },
+      {
+        "start": 0.414,
+        "end": 0.928,
+        "turns": -0.5,
+        "degrees": -180.0
+      },
+      {
+        "start": 0.79,
+        "end": 1.0470000000000002,
+        "turns": -0.5000000000000002,
+        "degrees": -180.00000000000009
+      },
+      {
+        "start": 0.914,
+        "end": 1.428,
+        "turns": -0.5000000000000001,
+        "degrees": -180.00000000000003
+      }
+    ],
+    "twist_turns": -2.0000000000000004,
+    "actual_twist_turns": -1.9999999999999998,
+    "symmetric_twist_layout": true,
+    "closure_tolerance": 1e-07,
+    "bank_seam_tangent_tolerance_degrees": 0.5,
+    "width_policy": "Smooth curvature-limited narrowing, continuous through the seam",
+    "break_policy": "Only real geometric occlusion or sub-pen fragments may break a visible bank"
+  },
+  "canal_crossing_report": {
+    "checks_passed": true,
+    "surface_pairs_checked": 83850,
+    "minimum_surface_clearance": 1.166076979016296,
+    "conflicts": []
+  },
+  "canal_member_report": {
+    "checks_passed": true,
+    "member_intersections_checked": 31851,
+    "minimum_member_clearance": 0.31900353359839073
+  },
+  "canal_junction_report": {
+    "samples": 4096,
+    "multiple_layer_samples": 313,
+    "itinerary": [
+      {
+        "stop": 1,
+        "phase": 0.998,
+        "mode": "over",
+        "description": "OVER",
+        "canal_depth": 59.04840778483166
+      },
+      {
+        "stop": 2,
+        "phase": 0.046,
+        "mode": "over",
+        "description": "OVER",
+        "canal_depth": 49.578453891624584
+      },
+      {
+        "stop": 3,
+        "phase": 0.11,
+        "mode": "middle",
+        "description": "UNDER / OVER - THREE WAY",
+        "canal_depth": 40.84989732127824
+      },
+      {
+        "stop": 4,
+        "phase": 0.171,
+        "mode": "free",
+        "description": "MIDDLE OF THE KNOT",
+        "canal_depth": 61.36523754779045
+      },
+      {
+        "stop": 5,
+        "phase": 0.242,
+        "mode": "middle",
+        "description": "OVER / UNDER - THREE WAY",
+        "canal_depth": -42.310094529414634
+      },
+      {
+        "stop": 6,
+        "phase": 0.267,
+        "mode": "under",
+        "description": "UNDER",
+        "canal_depth": -61.243337050931494
+      },
+      {
+        "stop": 7,
+        "phase": 0.499,
+        "mode": "under",
+        "description": "UNDER",
+        "canal_depth": -58.46607242527263
+      },
+      {
+        "stop": 8,
+        "phase": 0.546,
+        "mode": "over",
+        "description": "OVER",
+        "canal_depth": -0.00012468995098460835
+      },
+      {
+        "stop": 9,
+        "phase": 0.61,
+        "mode": "middle",
+        "description": "UNDER / OVER - THREE WAY",
+        "canal_depth": -6.318285172415398
+      },
+      {
+        "stop": 10,
+        "phase": 0.673,
+        "mode": "free",
+        "description": "MIDDLE OF THE KNOT",
+        "canal_depth": 158.08400891942313
+      },
+      {
+        "stop": 11,
+        "phase": 0.742,
+        "mode": "middle",
+        "description": "UNDER / OVER - THREE WAY",
+        "canal_depth": 0.011967592911234821
+      },
+      {
+        "stop": 12,
+        "phase": 0.768,
+        "mode": "over",
+        "description": "OVER - OPPOSITE CROSSING 6",
+        "canal_depth": 39.62567530152067
+      },
+      {
+        "stop": 13,
+        "phase": 0.691,
+        "mode": "over",
+        "description": "CANAL OVER LEFT B CONNECTION",
+        "canal_depth": 369.4724901947979
+      },
+      {
+        "stop": 14,
+        "phase": 0.15,
+        "mode": "over",
+        "description": "CANAL OVER TOPSIDE A / RIGHT",
+        "canal_depth": 292.5914308673437
+      },
+      {
+        "stop": 15,
+        "phase": 0.65,
+        "mode": "over",
+        "description": "CANAL OVER TOPSIDE A / LEFT",
+        "canal_depth": 296.54929832849496
+      }
+    ],
+    "crossing_rules": {
+      "stops": [
+        {
+          "number": 1,
+          "phase": 0.998,
+          "start": 0.99,
+          "end": 0.006,
+          "mode": "over",
+          "description": "OVER"
+        },
+        {
+          "number": 2,
+          "phase": 0.046,
+          "start": 0.023,
+          "end": 0.069,
+          "mode": "over",
+          "description": "OVER"
+        },
+        {
+          "number": 3,
+          "phase": 0.11,
+          "start": 0.087,
+          "end": 0.127,
+          "mode": "middle",
+          "description": "UNDER / OVER - THREE WAY"
+        },
+        {
+          "number": 4,
+          "phase": 0.171,
+          "start": 0.162,
+          "end": 0.196,
+          "mode": "free",
+          "description": "MIDDLE OF THE KNOT"
+        },
+        {
+          "number": 5,
+          "phase": 0.242,
+          "start": 0.214,
+          "end": 0.25,
+          "mode": "middle",
+          "description": "OVER / UNDER - THREE WAY"
+        },
+        {
+          "number": 6,
+          "phase": 0.267,
+          "start": 0.258,
+          "end": 0.286,
+          "mode": "under",
+          "description": "UNDER"
+        },
+        {
+          "number": 7,
+          "phase": 0.499,
+          "start": 0.492,
+          "end": 0.507,
+          "mode": "under",
+          "description": "UNDER"
+        },
+        {
+          "number": 8,
+          "phase": 0.546,
+          "start": 0.524,
+          "end": 0.568,
+          "mode": "over",
+          "description": "OVER"
+        },
+        {
+          "number": 9,
+          "phase": 0.61,
+          "start": 0.586,
+          "end": 0.626,
+          "mode": "middle",
+          "description": "UNDER / OVER - THREE WAY"
+        },
+        {
+          "number": 10,
+          "phase": 0.673,
+          "start": 0.656,
+          "end": 0.679,
+          "mode": "free",
+          "description": "MIDDLE OF THE KNOT"
+        },
+        {
+          "number": 11,
+          "phase": 0.742,
+          "start": 0.715,
+          "end": 0.762,
+          "mode": "middle",
+          "description": "UNDER / OVER - THREE WAY"
+        },
+        {
+          "number": 12,
+          "phase": 0.768,
+          "start": 0.754,
+          "end": 0.787,
+          "mode": "over",
+          "description": "OVER - OPPOSITE CROSSING 6"
+        },
+        {
+          "number": 13,
+          "phase": 0.691,
+          "start": 0.682,
+          "end": 0.71,
+          "mode": "over",
+          "description": "CANAL OVER LEFT B CONNECTION"
+        },
+        {
+          "number": 14,
+          "phase": 0.15,
+          "start": 0.14,
+          "end": 0.159,
+          "mode": "over",
+          "description": "CANAL OVER TOPSIDE A / RIGHT"
+        },
+        {
+          "number": 15,
+          "phase": 0.65,
+          "start": 0.64,
+          "end": 0.654,
+          "mode": "over",
+          "description": "CANAL OVER TOPSIDE A / LEFT"
+        }
+      ],
+      "anchors": [
+        {
+          "stop": 3,
+          "position": [
+            -4.23,
+            23.13
+          ],
+          "tracks": [
+            0,
+            1
+          ]
+        },
+        {
+          "stop": 4,
+          "position": [
+            14.17,
+            6.62
+          ],
+          "tracks": [
+            0,
+            1
+          ]
+        },
+        {
+          "stop": 5,
+          "position": [
+            43.57,
+            -2.4
+          ],
+          "tracks": [
+            0,
+            0
+          ]
+        },
+        {
+          "stop": 6,
+          "position": [
+            52.08,
+            -19.62
+          ],
+          "tracks": [
+            0,
+            0
+          ]
+        },
+        {
+          "stop": 9,
+          "position": [
+            4.34,
+            -23.04
+          ],
+          "tracks": [
+            0,
+            1
+          ]
+        },
+        {
+          "stop": 10,
+          "position": [
+            -14.02,
+            -6.51
+          ],
+          "tracks": [
+            0,
+            1
+          ]
+        },
+        {
+          "stop": 11,
+          "position": [
+            -43.39,
+            2.53
+          ],
+          "tracks": [
+            0,
+            0
+          ]
+        },
+        {
+          "stop": 12,
+          "position": [
+            -51.9,
+            19.72
+          ],
+          "tracks": [
+            0,
+            0
+          ]
+        }
+      ],
+      "member_margin": 0.18,
+      "arena_depth": 100.0,
+      "expand_arena": true
+    }
+  },
+  "depth_spacing_report": {
+    "checks_passed": true,
+    "scale": 4,
+    "projected_metro_geometry_unchanged": true,
+    "metro_crossing_order_unchanged": true
+  },
+  "junction_report": {
+    "checks_passed": true,
+    "top_to_bottom": [
+      "B-return-left",
+      "A-small-center",
+      "A-wide-center",
+      "B-main-upper",
+      "B-main-lower",
+      "B-return-right",
+      "A-wide-before",
+      "A-wide-after",
+      "A-small-before",
+      "A-small-after"
+    ],
+    "three_way_groups": [
+      {
+        "name": "left",
+        "top_to_bottom": [
+          "B-return-left",
+          "A-wide-center",
+          "B-main-lower",
+          "A-wide-after"
+        ]
+      },
+      {
+        "name": "right",
+        "top_to_bottom": [
+          "A-wide-center",
+          "B-main-upper",
+          "B-return-right",
+          "A-wide-before"
+        ]
+      },
+      {
+        "name": "underside-reach",
+        "top_to_bottom": [
+          "A-wide-center",
+          "A-wide-before",
+          "A-wide-after"
+        ]
+      },
+      {
+        "name": "topside-reach",
+        "top_to_bottom": [
+          "A-small-center",
+          "A-small-before",
+          "A-small-after"
+        ]
+      }
+    ],
+    "crossings": [
+      {
+        "tracks": [
+          0,
+          0
+        ],
+        "parameters": [
+          0.32233895358471804,
+          0.8172365122703993
+        ],
+        "gap": 160.0
+      },
+      {
+        "tracks": [
+          0,
+          1
+        ],
+        "parameters": [
+          0.3264870329749543,
+          0.24855710738547732
+        ],
+        "gap": 79.99999999999997
+      },
+      {
+        "tracks": [
+          0,
+          1
+        ],
+        "parameters": [
+          0.341898391180495,
+          0.27680192878950405
+        ],
+        "gap": 79.99999999999997
+      },
+      {
+        "tracks": [
+          0,
+          1
+        ],
+        "parameters": [
+          0.3576178136528369,
+          0.18126059159716812
+        ],
+        "gap": 80.0
+      },
+      {
+        "tracks": [
+          0,
+          0
+        ],
+        "parameters": [
+          0.3628939611335068,
+          0.8630596048507647
+        ],
+        "gap": 79.99999999999994
+      },
+      {
+        "tracks": [
+          0,
+          1
+        ],
+        "parameters": [
+          0.36813623007530694,
+          0.6813171379911719
+        ],
+        "gap": 160.0
+      },
+      {
+        "tracks": [
+          0,
+          1
+        ],
+        "parameters": [
+          0.38388007124555773,
+          0.776761631017605
+        ],
+        "gap": 560.0
+      },
+      {
+        "tracks": [
+          0,
+          1
+        ],
+        "parameters": [
+          0.3993726202881273,
+          0.7487686395504534
+        ],
+        "gap": 560.0
+      },
+      {
+        "tracks": [
+          0,
+          0
+        ],
+        "parameters": [
+          0.40351098583733525,
+          0.9086142080842861
+        ],
+        "gap": 160.0
+      },
+      {
+        "tracks": [
+          0,
+          1
+        ],
+        "parameters": [
+          0.8579016087062399,
+          0.1782458756181744
+        ],
+        "gap": 160.0
+      },
+      {
+        "tracks": [
+          0,
+          1
+        ],
+        "parameters": [
+          0.868166336691353,
+          0.6782900554011465
+        ],
+        "gap": 239.99999999999991
+      },
+      {
+        "tracks": [
+          1,
+          1
+        ],
+        "parameters": [
+          0.15454787521664373,
+          0.8181584253831432
+        ],
+        "gap": 240.0
+      },
+      {
+        "tracks": [
+          1,
+          1
+        ],
+        "parameters": [
+          0.19681161434462438,
+          0.29750680517329814
+        ],
+        "gap": 160.00000000000003
+      },
+      {
+        "tracks": [
+          1,
+          1
+        ],
+        "parameters": [
+          0.3181042940416553,
+          0.6546835059606714
+        ],
+        "gap": 80.0
+      },
+      {
+        "tracks": [
+          1,
+          1
+        ],
+        "parameters": [
+          0.6968384173920329,
+          0.7975835256555959
+        ],
+        "gap": 320.0
+      }
+    ],
+    "coverage": {
+      "checks_passed": true,
+      "registered_crossings": 15,
+      "outside_crossings": 14,
+      "connections": 6
+    }
+  },
+  "whole_bridge_report": {
+    "checks_passed": true,
+    "definition": "The complete upper deck-and-arch assembly covers all lower assembly ink",
+    "passage_layers": 57,
+    "geometry_points_checked": 169822,
+    "minimum_clearance": 57.33258976551981,
+    "conflicts": [],
+    "worst_conflict": null,
+    "stroke_aware_gap": 0
+  },
+  "build": {
+    "scene_cache_hit": false,
+    "metro_cache_hit": false,
+    "seconds": 37.59418691700557,
+    "render_cache_hit": false
+  },
+  "canal_visible_bank_report": {
+    "checks_passed": true,
+    "boundaries": {
+      "left water bank": {
+        "longest_unexplained_gap_mm": 0.13640523399882817,
+        "visible_length_mm": 234.9492431312342
+      },
+      "left quay lip": {
+        "longest_unexplained_gap_mm": 0,
+        "visible_length_mm": 213.54987258740294
+      },
+      "left outer quay": {
+        "longest_unexplained_gap_mm": 0.04371874976734964,
+        "visible_length_mm": 341.8113315168372
+      },
+      "underside left quay lip": {
+        "longest_unexplained_gap_mm": 0.0449372103316346,
+        "visible_length_mm": 250.82026641016242
+      },
+      "underside left outer quay": {
+        "longest_unexplained_gap_mm": 0.04420261981883783,
+        "visible_length_mm": 339.8936599841316
+      },
+      "right water bank": {
+        "longest_unexplained_gap_mm": 0.0475988852204312,
+        "visible_length_mm": 168.75956085958617
+      },
+      "right quay lip": {
+        "longest_unexplained_gap_mm": 0.16818326682660062,
+        "visible_length_mm": 184.69235408227502
+      },
+      "right outer quay": {
+        "longest_unexplained_gap_mm": 0.024392540143732103,
+        "visible_length_mm": 303.8722949325489
+      },
+      "underside right quay lip": {
+        "longest_unexplained_gap_mm": 0.04776810861797846,
+        "visible_length_mm": 248.969138754486
+      },
+      "underside right outer quay": {
+        "longest_unexplained_gap_mm": 0.04865606189355731,
+        "visible_length_mm": 382.1110947522676
+      }
+    }
+  },
+  "plot_order_report": {
+    "file": "front_a_plot.svg",
+    "source_paths": 2808,
+    "plot_paths": 1844,
+    "drawn_mm": 17487.858,
+    "source_pen_up_mm": 40262.6,
+    "plot_pen_up_mm": 2625.7,
+    "join_tolerance_mm": 0.01,
+    "joined_endpoint_gaps": 29
+  },
+  "plot_statistics": {
+    "paths": 2764,
+    "length_mm": 16314.3,
+    "min_fragment_mm": 0.55,
+    "pen_width_mm": 0.3,
+    "metro_trains": 2,
+    "canal_circuits": 1,
+    "water_track": 3,
+    "width_mm": 297,
+    "height_mm": 210,
+    "landmarks": {
+      "bathing pools": 176.49896850683447,
+      "lock chamber 1": 29.82571731851453,
+      "lock chamber 2": 252.4056973074289,
+      "barge": 408.65684325964685
+    },
+    "projection": {
+      "scale": 1.1350647291204288,
+      "offset_x": 149.6008818117908,
+      "offset_y": 111.69951990670702
+    }
+  }
+}

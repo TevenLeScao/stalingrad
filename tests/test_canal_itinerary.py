@@ -8,15 +8,15 @@ from test_canal import Circle
 
 from stalingrad.canal_checks import audit_canal
 from stalingrad.canal_details import Barge, Chart, LockChamber
-from stalingrad.canal_geometry import CanalMesh, CanalPath, CanalRibbon
+from stalingrad.canal_geometry import CanalMesh, CanalPath
 from stalingrad.canal_itinerary import ITINERARY, MiddleCanalPath
 from stalingrad.canal_layout import CanalLayout
-from stalingrad.canal_placements import OUTER_AND_CENTRAL_PROFILE
 from stalingrad.canal_profile import CanalDetailOptions, CanalProfile
 from stalingrad.canal_scene import assemble_canal
 from stalingrad.geometry import Camera, Mesh, Vec3
 from stalingrad.metro_rendering import SparseMetroRenderer
 from stalingrad.plotter import HiddenLineSolver
+from stalingrad.settings import CANAL_PROFILE as OUTER_AND_CENTRAL_PROFILE
 
 
 class CanalItineraryTests(unittest.TestCase):
@@ -140,12 +140,8 @@ class CanalItineraryTests(unittest.TestCase):
 
     def test_two_lock_chambers_replace_the_old_gates_and_fountain(self):
         path = MiddleCanalPath(Circle(radius=80), samples=512)
-        layout = CanalLayout(head=0, head_scale=1, head_side=1, swim=140, anchor=300)
-        base = CanalRibbon(path).build()
-        base_count = len(base.primitives)
-        mesh = assemble_canal(path, layout, lock_stations=(50, 260), base=base)
-        self.assertFalse(base.features)
-        self.assertEqual(len(base.primitives), base_count)
+        layout = CanalLayout(swim=140, anchor=300)
+        mesh = assemble_canal(path, layout, lock_stations=(50, 260))
         kinds = [feature.kind for feature in mesh.features]
         self.assertEqual(kinds.count("lock chamber"), 2)
         self.assertEqual(kinds.count("lock gate pair"), 4)
@@ -172,7 +168,7 @@ class CanalItineraryTests(unittest.TestCase):
 
     def test_large_exterior_boat_is_beyond_the_outer_quay_and_keeps_a_visible_roof(self):
         path = MiddleCanalPath(Circle(radius=80), samples=128)
-        layout = CanalLayout(head=0, head_side=-1, head_scale=1, swim=120, anchor=300)
+        layout = CanalLayout(swim=120, anchor=300)
         frame = layout.exterior_boat_frame(path, 1.6)
         canal = path.frame(layout.anchor)
         outward = Vec3(frame.across.x, 0, frame.across.z).unit()
@@ -190,14 +186,13 @@ class CanalItineraryTests(unittest.TestCase):
             samples=128,
             profile=CanalProfile(twist_spans=((0.1, 0.3), (0.6, 0.8)), twist_degrees=180),
         )
-        layout = CanalLayout(head=0, head_side=-1, head_scale=1, swim=120, anchor=300)
+        layout = CanalLayout(swim=120, anchor=300)
         mesh = assemble_canal(
             path,
             layout,
             boat_scale=1.6,
             boat_phase=phase,
             boat_from_below=True,
-            head_pools=False,
         )
         boats = [feature for feature in mesh.features if feature.kind == "barge"]
         self.assertEqual(len(boats), 1)
@@ -232,7 +227,7 @@ class CanalItineraryTests(unittest.TestCase):
             samples=128,
             profile=CanalProfile(twist_spans=((0.1, 0.3), (0.6, 0.8)), twist_degrees=180),
         )
-        layout = CanalLayout(head=0, head_side=-1, head_scale=1, swim=120, anchor=300)
+        layout = CanalLayout(swim=120, anchor=300)
         station = 0.918 * path.length
         frame = layout.exterior_boat_frame(path, 2.3, station=station, from_below=True)
         bend = path.frame(station)
@@ -248,7 +243,6 @@ class CanalItineraryTests(unittest.TestCase):
             boat_phase=0.918,
             boat_outside=True,
             boat_from_below=True,
-            head_pools=False,
         )
         boats = [feature for feature in mesh.features if feature.kind == "barge"]
         self.assertEqual(len(boats), 1)
@@ -292,9 +286,9 @@ class CanalItineraryTests(unittest.TestCase):
 
     def test_both_banked_locks_have_centered_walls_inside_the_water(self):
         path = MiddleCanalPath(Circle(radius=80), samples=256, profile=OUTER_AND_CENTRAL_PROFILE)
-        layout = CanalLayout(head=0, head_scale=1, head_side=1, swim=140, anchor=300)
+        layout = CanalLayout(swim=140, anchor=300)
         stations = [phase * path.length for phase in path.lock_phases]
-        mesh = assemble_canal(path, layout, lock_stations=stations, head_pools=False)
+        mesh = assemble_canal(path, layout, lock_stations=stations)
         camera = Camera(90, 0)
         for face in ("", "underside "):
             for number in (1, 2):
@@ -323,15 +317,14 @@ class CanalItineraryTests(unittest.TestCase):
 
     def test_leveling_the_upper_lock_keeps_the_lower_lock_and_equal_gate_heights(self):
         path = MiddleCanalPath(Circle(radius=80), samples=256, profile=OUTER_AND_CENTRAL_PROFILE)
-        layout = CanalLayout(head=0, head_scale=1, head_side=1, swim=140, anchor=300)
+        layout = CanalLayout(swim=140, anchor=300)
         stations = [phase * path.length for phase in path.lock_phases]
-        before = assemble_canal(path, layout, lock_stations=stations, head_pools=False)
+        before = assemble_canal(path, layout, lock_stations=stations)
         after = assemble_canal(
             path,
             layout,
             lock_stations=stations,
             level_lock_stations=(stations[0],),
-            head_pools=False,
         )
         old_lower = [p for p in before.primitives if "lock chamber 2" in p.owner]
         new_lower = [p for p in after.primitives if "lock chamber 2" in p.owner]

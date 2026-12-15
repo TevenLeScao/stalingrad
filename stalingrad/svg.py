@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import math
 import re
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from html import escape
 from pathlib import Path
@@ -285,3 +286,42 @@ def parse_polyline_path(data: str) -> list[tuple[float, float]]:
     if len(values) < 4 or len(values) % 2:
         raise ValueError("A polyline needs at least two complete points")
     return list(zip(values[::2], values[1::2]))
+
+
+def validate_plot(path, *, min_fragment=0.55):
+    root = ET.parse(path).getroot()
+    if root.attrib.get("fill") != "none" or root.attrib.get("stroke") != "#000000":
+        raise ValueError("Plotting SVGs must use unfilled black strokes")
+    if (
+        not math.isfinite(float(root.attrib["stroke-width"]))
+        or float(root.attrib["stroke-width"]) <= 0
+    ):
+        raise ValueError("Plotting SVGs need a positive finite pen width")
+    identifiers = set()
+    for node in root.iter():
+        if node.tag.split("}")[-1] not in {"svg", "g", "path", "title", "desc"}:
+            raise ValueError("Plotting SVGs can only contain groups and vector paths")
+        if any(key in node.attrib for key in ("mask", "opacity", "clip-path")):
+            raise ValueError("Visibility must be baked into the path coordinates")
+        if (
+            node.attrib.get("fill", "none") != "none"
+            or node.attrib.get("stroke", "#000000") != "#000000"
+        ):
+            raise ValueError("A plotting element overrides the black unfilled style")
+        identifier = node.attrib.get("id")
+        if identifier is not None:
+            if identifier in identifiers:
+                raise ValueError("SVG layer identifiers must be unique")
+            identifiers.add(identifier)
+        if "d" in node.attrib:
+            if not all(
+                math.isfinite(v) for point in parse_polyline_path(node.attrib["d"]) for v in point
+            ):
+                raise ValueError("An SVG path contains non-finite coordinates")
+        if "data-structure" in node.attrib:
+            for child in node:
+                points = parse_polyline_path(child.attrib["d"])
+                length = sum(math.dist(a, b) for a, b in zip(points, points[1:]))
+                if length < min_fragment - 0.002:
+                    raise ValueError("An engineering stroke is too short for the chosen pen")
+    return root

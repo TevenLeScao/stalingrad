@@ -13,17 +13,12 @@ from stalingrad.knotting import (
     choose_weaving_orders,
     dominant_lobes,
 )
+from stalingrad.metro_rendering import SparseMetroRenderer, join_nearby_paths
+from stalingrad.metro_ribbon import SparseMetroRibbon
 from stalingrad.metro_scene import MetroOptions, build_scene
+from stalingrad.metro_train import OrbitMetroTrain
 from stalingrad.orbit_checks import InvariantViolation, audit_system, check_closed_shell
-from stalingrad.orbit_metro import (
-    OrbitCrossing,
-    OrbitMetroTrain,
-    SparseMetroRenderer,
-    SparseMetroRibbon,
-    catmull,
-    join_nearby_paths,
-    lift_profiles,
-)
+from stalingrad.orbit_paths import OrbitCrossing, catmull, lift_profiles
 from stalingrad.three_body_phase import TimedThreeBodyOrbit
 from stalingrad.train_geometry import CarPose, coach_boxes_overlap
 

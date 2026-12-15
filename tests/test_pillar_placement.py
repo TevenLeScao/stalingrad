@@ -8,12 +8,10 @@ from shapely.geometry import LineString
 
 from stalingrad import Camera, Mesh, Vec3
 from stalingrad.central_refinement import exclusion_region, omit_central_supports
-from stalingrad.orbit_metro import (
-    OrbitMetroTrain,
-    SparseMetroRenderer,
-    SparseMetroRibbon,
-    load_orbits,
-)
+from stalingrad.metro_rendering import SparseMetroRenderer
+from stalingrad.metro_ribbon import SparseMetroRibbon
+from stalingrad.metro_train import OrbitMetroTrain
+from stalingrad.orbit_paths import load_orbits
 from stalingrad.pillar_placement import PillarPlacement, SupportCandidate
 from stalingrad.plotter import HiddenLineSolver
 from stalingrad.ribbon_geometry import RibbonFrame

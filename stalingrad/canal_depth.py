@@ -6,10 +6,10 @@ import numpy as np
 from shapely import STRtree
 from shapely.geometry import LineString, MultiPoint, Point, Polygon
 
-from .canal_geometry import CanalMesh, CanalPath, periodic_bspline
+from .canal_geometry import periodic_bspline
 from .canal_junctions import polygons, records
+from .canal_rules import CROSSINGS
 from .canal_rules import ITINERARY as ITINERARY
-from .canal_rules import ORIGINAL_CROSSINGS
 from .canal_rules import Stop as Stop
 
 
@@ -73,7 +73,7 @@ def feasible_bands(path, reference, samples=4096, margin=None):
 
     if margin is None:
         margin = getattr(getattr(path, "profile", None), "clearance_margin", 0.6)
-    rules = getattr(path, "crossing_rules", ORIGINAL_CROSSINGS)
+    rules = getattr(path, "crossing_rules", CROSSINGS)
     itinerary = rules.stops
     member_margin = rules.member_margin
     faces = getattr(path, "face_signs", (1,))
@@ -98,40 +98,6 @@ def feasible_bands(path, reference, samples=4096, margin=None):
     tree = STRtree([r.polygon for r in items])
     members = iron_segments(reference)
     member_tree = STRtree([line for _, _, line in members])
-    # The basin annex has one rigid carrier; constrain that carrier as a whole.
-    from .canal_details import CanalHeadPools, Chart
-    from .canal_layout import detail_layout
-
-    layout = detail_layout(CanalPath(path.source), reference, 2)
-    head = layout.head
-    scale = layout.head_scale
-    side = layout.inward_side(path)
-    shift = side * (path.width_at(head) / 2 + 0.25 - 5.1 * scale)
-    annex = CanalMesh(path)
-    if getattr(path.detail_options, "head_pools", True):
-        for face in faces:
-            CanalHeadPools().build(
-                annex, Chart(path, head, side=side, scale=scale, shift=shift, rigid=True, face=face)
-            )
-    annex_ceiling = arena
-    for r in records(annex.primitives):
-        for index in tree.query(r.polygon):
-            other = items[int(index)]
-            overlap = r.polygon.intersection(other.polygon)
-            da, db, dc = (a - b for a, b in zip(other.plane, r.plane))
-            values = [da * x + db * z + dc for p in polygons(overlap) for x, z in p.exterior.coords]
-            if values:
-                annex_ceiling = min(annex_ceiling, min(values) - 1.0)
-        for index in member_tree.query(r.polygon):
-            a, b, line = members[int(index)]
-            pa, pb, pc = r.plane
-            values = [
-                a.y + (b.y - a.y) * line.project(Point(x, z)) / line.length - (pa * x + pb * z + pc)
-                for part in line_parts(line.intersection(r.polygon))
-                for x, z in (part.coords[0], part.coords[-1])
-            ]
-            if values:
-                annex_ceiling = min(annex_ceiling, min(values) - 1.0)
     middle_limits = {}
     for anchor in rules.anchors:
         number = anchor.stop
@@ -257,10 +223,6 @@ def feasible_bands(path, reference, samples=4096, margin=None):
                     for a, b in intervals
                     if min(b, high) > max(a, low) + 0.05
                 ]
-        if abs((s - head + path.length / 2) % path.length - path.length / 2) < 1.5:
-            intervals = [
-                (a, min(b, annex_ceiling)) for a, b in intervals if min(b, annex_ceiling) > a + 0.05
-            ]
         bands.append(intervals)
         layers.append(surface_layers)
     return bands, layers
@@ -328,6 +290,6 @@ def solve_middle_depth(path, reference, samples=4096):
         "multiple_layer_samples": int(sum(n >= 2 for n in layers)),
         "itinerary": [
             {"stop": s.number, "phase": s.phase, "mode": s.mode, "description": s.description}
-            for s in getattr(path, "crossing_rules", ORIGINAL_CROSSINGS).stops
+            for s in getattr(path, "crossing_rules", CROSSINGS).stops
         ],
     }

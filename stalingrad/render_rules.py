@@ -50,6 +50,3 @@ class InkRules:
         if not self.crossing_pen_clearance:
             return self.crossing_gap
         return max(self.crossing_gap, (1.5 * pen_width + 2 * self.simplify) / scale)
-
-
-ORIGINAL_INK = InkRules()

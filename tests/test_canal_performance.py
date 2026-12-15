@@ -11,13 +11,13 @@ from types import SimpleNamespace
 from shapely.geometry import LineString
 from test_canal import Circle
 
+from stalingrad.cache import SceneCache
 from stalingrad.canal_junctions import JunctionDepth
-from stalingrad.canal_output_cache import RenderBundles, output_key
 from stalingrad.canal_profile import MiddleCanalPath
 from stalingrad.geometry import Camera, Mesh, Vec3
-from stalingrad.iteration_cache import IterationCache
 from stalingrad.metro_rendering import join_nearby_paths
 from stalingrad.metro_scene import MetroOptions
+from stalingrad.output_cache import RenderBundles, output_key
 from stalingrad.projection import Page
 from stalingrad.svg import View
 
@@ -82,21 +82,23 @@ class PerformanceContractTests(unittest.TestCase):
 
     def test_scene_cache_reuses_only_successfully_validated_reports(self):
         with tempfile.TemporaryDirectory() as folder:
-            cache = IterationCache(folder)
+            cache = SceneCache(folder)
             reports = {
                 name: {"checks_passed": True}
                 for name in (
                     "canal_geometry_report",
                     "canal_crossing_report",
                     "canal_member_report",
+                    "junction_report",
+                    "whole_bridge_report",
                 )
             }
             scene = SimpleNamespace(reports=reports)
-            cache.save_scene("good", scene)
-            self.assertIsNotNone(cache.load_scene("good"))
+            cache.save("scene", "good", scene)
+            self.assertIsNotNone(cache.load("scene", "good"))
             reports["canal_crossing_report"]["checks_passed"] = False
-            cache.save_scene("bad", scene)
-            self.assertIsNone(cache.load_scene("bad"))
+            cache.save("scene", "bad", scene)
+            self.assertIsNone(cache.load("scene", "bad"))
 
 
 if __name__ == "__main__":

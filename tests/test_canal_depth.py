@@ -3,17 +3,14 @@
 import unittest
 from types import SimpleNamespace
 
-import numpy as np
 from test_canal import Circle
 
-from stalingrad.canal_depth import ITINERARY, AbsoluteDepth
+from stalingrad.canal_depth import AbsoluteDepth
 from stalingrad.canal_geometry import CanalMesh
 from stalingrad.canal_itinerary import (
-    InvalidCachedDepth,
     assemble_fixed_itinerary,
     audit_members,
     audit_separation,
-    prepare_fixed_itinerary,
 )
 from stalingrad.canal_junctions import JunctionDepth
 from stalingrad.canal_profile import CanalDetailOptions, MiddleCanalPath
@@ -67,23 +64,6 @@ class CanalDepthTests(unittest.TestCase):
         brace.points = (Vec3(-3, -1, 0), Vec3(3, 1, 0))
         with self.assertRaisesRegex(ValueError, "intersects"):
             audit_members(reference, water)
-
-    def test_cached_depth_rejects_nonfinite_controls_wrong_shape_and_wrong_itinerary(self):
-        source = Circle()
-        reference = SimpleNamespace(railways=[None, None, source])
-        report = {
-            "samples": 4096,
-            "itinerary": [{"stop": s.number, "phase": s.phase, "mode": s.mode} for s in ITINERARY],
-        }
-        cases = (
-            {"values": np.full(4096, np.nan), "length": source.length, "report": report},
-            {"values": np.zeros((4096, 2)), "length": source.length, "report": report},
-            {"values": np.zeros(4096), "length": source.length, "report": {"samples": 4096}},
-        )
-        for case in cases:
-            with self.subTest(case=list(case["report"])):
-                with self.assertRaises(InvalidCachedDepth):
-                    prepare_fixed_itinerary(reference, depth_data=case)
 
     def test_changed_lock_positions_require_a_new_plan(self):
         path = MiddleCanalPath(Circle(), samples=128)

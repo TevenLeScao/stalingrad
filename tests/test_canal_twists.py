@@ -1,4 +1,4 @@
-"""Actual ribbon winding, equal faces and side visibility for the two twists."""
+"""Actual ribbon winding, equal faces and side visibility for the baseline twists."""
 
 import math
 import unittest
@@ -9,11 +9,10 @@ from test_canal import Circle
 from stalingrad.canal_checks import audit_canal
 from stalingrad.canal_details import Chart
 from stalingrad.canal_geometry import CanalPath, CanalRibbon, CanalStyle
-from stalingrad.canal_layout import CanalLayout
-from stalingrad.canal_placements import OUTER_AND_CENTRAL_PROFILE, PLACEMENTS
-from stalingrad.canal_profile import TWISTED_PROFILE, CanalProfile, MiddleCanalPath
+from stalingrad.canal_profile import CanalProfile, MiddleCanalPath
 from stalingrad.geometry import Camera, Mesh, Vec3
 from stalingrad.metro_rendering import SparseMetroRenderer
+from stalingrad.settings import CANAL_PROFILE as OUTER_AND_CENTRAL_PROFILE
 
 
 class CanalTwistTests(unittest.TestCase):
@@ -59,7 +58,7 @@ class CanalTwistTests(unittest.TestCase):
         profile = OUTER_AND_CENTRAL_PROFILE
         self.assertEqual(len(profile.twist_spans), 4)
         self.assertTrue(profile.allow_overlap)
-        outer = PLACEMENTS[1].profile().twist_spans
+        outer = (OUTER_AND_CENTRAL_PROFILE.twist_spans[0], OUTER_AND_CENTRAL_PROFILE.twist_spans[2])
         for span in outer:
             self.assertIn(span, profile.twist_spans)
         central = [span for span in profile.twist_spans if span not in outer]
@@ -98,38 +97,26 @@ class CanalTwistTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             CanalProfile(twist_spans=((0.05, 0.3), (0.8, 1.2)), twist_degrees=180)
 
-    def test_basin_annex_stays_on_the_inner_bank_when_the_ribbon_flips(self):
-        path = self.path
-        for phase in (0.1, 0.6):
-            station = phase * path.length
-            layout = CanalLayout(station, -1, 1, 0, 0)
-            frame = path.frame(station)
-            near = (path.frame(station - 18).origin + path.frame(station + 18).origin) * 0.5
-            toward = near - frame.origin
-            self.assertGreater(
-                (frame.across * layout.inward_side(path)).dot(Vec3(toward.x, 0, toward.z)), 0
-            )
-
     @classmethod
     def setUpClass(cls):
         cls.path = MiddleCanalPath(
-            Circle(radius=80), CanalStyle(step=1.2), samples=512, profile=TWISTED_PROFILE
+            Circle(radius=80), CanalStyle(step=1.2), samples=512, profile=OUTER_AND_CENTRAL_PROFILE
         )
         cls.mesh = CanalRibbon(cls.path).build()
 
-    def test_actual_frames_make_two_symmetric_half_turns(self):
+    def test_actual_frames_make_four_matching_half_turns(self):
         report = audit_canal(self.mesh, Camera(90, 0))
-        self.assertAlmostEqual(report["twist_turns"], 1)
-        self.assertEqual(len(report["twists"]), 2)
+        self.assertAlmostEqual(report["twist_turns"], -2)
+        self.assertEqual(len(report["twists"]), 4)
         for twist in report["twists"]:
-            self.assertAlmostEqual(twist["degrees"], 180)
+            self.assertAlmostEqual(twist["degrees"], -180)
         self.assertTrue(report["symmetric_twist_layout"])
         for i in range(41):
             station = i / 40 * self.path.length
             self.assertAlmostEqual(
                 self.path.twist_angle(station + self.path.length / 2)
                 - self.path.twist_angle(station),
-                math.pi,
+                -math.tau,
             )
 
     def test_quays_and_water_textures_have_identical_mirrored_faces(self):
@@ -182,8 +169,10 @@ class CanalTwistTests(unittest.TestCase):
         self.assertTrue(all("underside" in owner for owner, _ in strokes))
 
     def test_twist_endpoints_close_smoothly_and_width_stays_finite(self):
-        self.assertAlmostEqual(self.path.twist_angle(self.path.length), math.tau)
-        for start, end in TWISTED_PROFILE.twist_spans:
+        self.assertAlmostEqual(
+            self.path.twist_angle(self.path.length) - self.path.twist_angle(0), -2 * math.tau
+        )
+        for start, end in OUTER_AND_CENTRAL_PROFILE.twist_spans:
             for phase in (start, end):
                 station = phase * self.path.length
                 eps = 1e-4

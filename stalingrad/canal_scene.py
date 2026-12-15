@@ -1,6 +1,5 @@
 """Decorate a reusable canal ribbon with the accepted square components."""
 
-import copy
 from dataclasses import dataclass
 
 import numpy as np
@@ -8,7 +7,6 @@ import numpy as np
 from .canal_details import (
     Barge,
     BathingPools,
-    CanalHeadPools,
     Chart,
     LockChamber,
     add_quay_furniture,
@@ -41,29 +39,13 @@ def assemble_canal(
     boat_outside=False,
     boat_phase=None,
     boat_from_below=False,
-    head_pools=True,
-    base=None,
 ):
-    if base is None:
-        canal = CanalRibbon(path).build()
-    else:
-        if base.features:
-            raise ValueError("A reusable canal ribbon must not contain decoration")
-        canal = copy.deepcopy(base)
-        canal.path = path
+    canal = CanalRibbon(path).build()
     if layout:
-        head, swim, anchor = layout.head, layout.swim, layout.anchor
+        swim, anchor = layout.swim, layout.anchor
         if boat_phase is not None:
             anchor = boat_phase * path.length
-        scale = layout.head_scale
-        side = layout.inward_side(path)
-        shift = side * (path.width_at(head) / 2 + 0.25 - 5.1 * scale)
         for face in getattr(path, "face_signs", (1,)):
-            if head_pools:
-                CanalHeadPools().build(
-                    canal,
-                    Chart(path, head, side=side, rigid=True, scale=scale, shift=shift, face=face),
-                )
             BathingPools().build(canal, Chart(path, swim, height_lean=water_lean, face=face))
             for station in lock_stations:
                 LockChamber().build(
@@ -119,8 +101,6 @@ def assemble_canal(
                         if not boat_from_below:
                             rope.surface_facing = (boat_frame.normal * face,) * 2
         reserved = [(swim, 18), (anchor, 9 * boat_scale)]
-        if head_pools:
-            reserved.append((head, 20))
         reserved.extend((s, 10) for s in lock_stations)
         furniture = [
             s

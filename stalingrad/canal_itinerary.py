@@ -2,20 +2,17 @@
 
 import copy
 import math
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 
-import numpy as np
 from shapely import STRtree
 from shapely.geometry import LineString, Point
 
 from .canal_depth import ITINERARY as ITINERARY
 from .canal_depth import AbsoluteDepth, SplineDepth, solve_middle_depth
-from .canal_geometry import CanalMesh
 from .canal_junctions import polygons, records
 from .canal_layout import CanalLayout
-from .canal_profile import CanalDetailOptions, CanalProfile
+from .canal_profile import CanalDetailOptions
 from .canal_profile import MiddleCanalPath as MiddleCanalPath
-from .canal_rules import ORIGINAL_CROSSINGS
 
 
 def audit_separation(reference, canal, shell_only=False):
@@ -112,63 +109,21 @@ class CanalPlan:
     depth: SplineDepth
     layout: CanalLayout
     report: dict
-    ribbon: CanalMesh | None = None
 
 
-class InvalidCachedDepth(ValueError):
-    pass
-
-
-def prepare_fixed_itinerary(
-    reference,
-    *,
-    profile=CanalProfile(),
-    details=CanalDetailOptions(),
-    depth_data=None,
-    itinerary=None,
-    member_margin=None,
-    rules=ORIGINAL_CROSSINGS,
-):
+def prepare_fixed_itinerary(reference, *, profile, details, rules):
     from .canal_geometry import CanalPath
     from .canal_junctions import JunctionDepth
     from .canal_layout import detail_layout
 
     path = MiddleCanalPath(reference.railways[2], profile=profile)
-    # Compatibility arguments are normalized into one explicit rule object.
-    if itinerary is not None:
-        rules = replace(rules, stops=tuple(itinerary), expand_arena=True)
-    if member_margin is not None:
-        rules = replace(rules, member_margin=member_margin)
     path.crossing_rules = rules
     path.lock_phases = details.lock_phases
     path.detail_options = details
     path.depth_profile = AbsoluteDepth(
         path.source, JunctionDepth(path.length, [(0, path.length, 0)])
     )
-    if depth_data is None:
-        depth, report = solve_middle_depth(path, reference)
-    else:
-        try:
-            values = np.asarray(depth_data["values"], dtype=float)
-            report = depth_data["report"]
-            stops = [(r["stop"], r["phase"], r["mode"]) for r in report["itinerary"]]
-            if (
-                values.shape != (4096,)
-                or not np.isfinite(values).all()
-                or not math.isfinite(depth_data["length"])
-                or abs(depth_data["length"] - path.length) > 1e-7
-                or report["samples"] != 4096
-                or stops != [(s.number, s.phase, s.mode) for s in rules.stops]
-                or report.get(
-                    "crossing_rules", rules.signature() if rules == ORIGINAL_CROSSINGS else None
-                )
-                != rules.signature()
-            ):
-                raise ValueError("Depth data does not match the canal")
-        except (KeyError, TypeError, ValueError) as error:
-            raise InvalidCachedDepth("Cached depth does not match the canal plan") from error
-        depth = SplineDepth(values, path.length)
-        report = copy.deepcopy(report)
+    depth, report = solve_middle_depth(path, reference)
     report["crossing_rules"] = rules.signature()
     path.depth_profile = AbsoluteDepth(path.source, depth)
     layout = detail_layout(CanalPath(path.source), reference, 2)
@@ -194,8 +149,6 @@ def assemble_fixed_itinerary(reference, plan, *, details=CanalDetailOptions()):
         boat_outside=details.boat_outside,
         boat_phase=details.boat_phase,
         boat_from_below=details.boat_from_below,
-        head_pools=details.head_pools,
-        base=plan.ribbon,
     )
     separation = audit_separation(reference, canal)
     if not separation["checks_passed"]:

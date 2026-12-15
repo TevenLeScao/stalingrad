@@ -6,7 +6,7 @@ import math
 import tempfile
 from pathlib import Path
 
-from .iteration_cache import module_dependencies, source_fingerprint
+from .cache import module_dependencies, source_fingerprint
 
 
 def layout_key(railways, parameters):
@@ -31,7 +31,7 @@ def layout_key(railways, parameters):
     # silently reuse a layout computed by an older version.
     root = Path(__file__).parent
     modules = dict.fromkeys(module_dependencies(root, ("metro_scene",)))
-    modules["iteration_cache"] = ("module_dependencies", "source_fingerprint")
+    modules["cache"] = ("module_dependencies", "source_fingerprint")
     digest.update(source_fingerprint(root, modules).encode())
     digest.update((root.parent / "uv.lock").read_bytes())
     return digest.hexdigest()

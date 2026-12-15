@@ -9,8 +9,8 @@ import numpy as np
 
 from stalingrad import Camera, Mesh, Vec3, View
 from stalingrad.layout_cache import PlacementCache, layout_key
-from stalingrad.metro_export import validate_plot
 from stalingrad.metro_rendering import SparseMetroRenderer
+from stalingrad.svg import validate_plot
 
 
 class PipelineTests(unittest.TestCase):

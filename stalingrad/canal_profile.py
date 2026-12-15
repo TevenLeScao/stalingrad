@@ -76,7 +76,6 @@ class CanalDetailOptions:
     boat_outside: bool = False
     boat_phase: float | None = None
     boat_from_below: bool = False
-    head_pools: bool = True
     level_lock_phases: tuple = ()
 
     def __post_init__(self):
@@ -202,8 +201,3 @@ class MiddleCanalPath(CanalPath):
             if abs((s - anchor + self.length / 2) % self.length - self.length / 2) <= extent:
                 height = max(height, 4.6 * self.detail_options.boat_scale)
         return height
-
-
-TWISTED_PROFILE = CanalProfile(
-    twist_spans=((0.242, 0.499), (0.742, 0.999)), twist_degrees=180, clearance_margin=0.3
-)

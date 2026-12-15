@@ -7,10 +7,9 @@ from shapely import union_all
 from shapely.geometry import LineString
 
 from .geometry import Vec3
-from .metro_export import validate_plot
 from .plotter import HiddenLineSolver
 from .projection import Projection
-from .svg import parse_polyline_path
+from .svg import parse_polyline_path, validate_plot
 
 
 class CanalViolation(ValueError):
@@ -148,14 +147,6 @@ def audit_canal(mesh, camera):
                 or max(q.z for q in p.points) - min(q.z for q in p.points) < 1e-6,
                 "A water ripple is not aligned",
             )
-    if any(kind.startswith("paired head basins") for kind in report["features"]):
-        basins = getattr(mesh, "head_basins", [])
-        require(len(basins) == 2, "The canal head requires both side basins")
-        require(
-            all(abs(a[0] + b[0]) < 1e-9 and abs(a[1] - b[1]) < 1e-9 for a, b in zip(*basins)),
-            "Canal-head basins must form a mirrored pair",
-        )
-        report["canal_head_basins"] = 2
     if report["canal_faces"] == 2:
         mirrored = 0
         for name, upper in mesh.boundaries.items():
